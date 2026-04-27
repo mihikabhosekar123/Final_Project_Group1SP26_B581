@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Health Informatics ETL Project</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    :root {
+      --blue: #2563eb;
+      --dark-blue: #1e3a8a;
+      --soft-blue: #eff6ff;
+      --light-blue: #dbeafe;
+      --text: #1f2937;
+      --muted: #64748b;
+      --white: #ffffff;
+    }
+
+    body {
+      background: #f8fbff;
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--dark-blue), var(--blue));
+      color: var(--white);
+      padding: 70px 20px 55px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2.8rem;
+      margin-bottom: 12px;
+    }
+
+    header p {
+      color: #e0ecff;
+      font-size: 1.1rem;
+      max-width: 760px;
+      margin: 0 auto 24px;
+    }
+
+    .website-link-box {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 16px;
+      padding: 18px;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .website-link-box h2 {
+      color: white;
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+    }
+
+    .website-link-box a {
+      color: white;
+      font-weight: 700;
+      text-decoration: underline;
+      word-break: break-word;
+    }
+
+    nav {
+      background: var(--white);
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 2px 14px rgba(37, 99, 235, 0.12);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    nav a {
+      margin: 0 12px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    nav a:hover {
+      color: var(--blue);
+    }
+
+    main {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 36px 20px;
+    }
+
+    section {
+      background: var(--white);
+      border: 1px solid var(--light-blue);
+      border-radius: 18px;
+      padding: 32px;
+      margin-bottom: 28px;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.08);
+    }
+
+    h2 {
+      color: var(--blue);
+      font-size: 1.8rem;
+      margin-bottom: 16px;
+    }
+
+    h3 {
+      color: var(--dark-blue);
+      font-size: 1.25rem;
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.8;
+      margin-bottom: 16px;
+    }
+
+    ul {
+      margin: 12px 0 10px 24px;
+    }
+
+    li {
+      margin-bottom: 8px;
+      line-height: 1.7;
+    }
+
+    .architecture-img {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--light-blue);
+      margin-top: 12px;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.12);
+    }
+
+    .tool-grid,
+    .deliverable-grid,
+    .documentation-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .card {
+      background: var(--soft-blue);
+      border: 1px solid var(--light-blue);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .card p {
+      margin-bottom: 0;
+    }
+
+    .card a {
+      color: var(--blue);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .card a:hover {
+      text-decoration: underline;
+    }
+
+    footer {
+      text-align: center;
+      padding: 26px;
+      background: var(--dark-blue);
+      color: white;
+    }
+
+    footer p {
+      color: white;
+      margin: 0;
+    }
+
+    @media (max-width: 700px) {
+      header h1 {
+        font-size: 2rem;
+      }
+
+      nav a {
+        display: inline-block;
+        margin: 7px;
+      }
+
+      section {
+        padding: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Health Informatics ETL Project</h1>
+    <p>Designing an ETL pipeline with Python, FHIR APIs, SNOMED CT, ICD-10-CM, and HL7 v2 to support healthcare data interoperability.</p>
+
+    <div class="website-link-box">
+      <h2>Project Website Link</h2>
+      <a href="https://pages.github.iu.edu/adenijid/Spring2026_Group1_Final_Project/" target="_blank">
+        https://pages.github.iu.edu/adenijid/Spring2026_Group1_Final_Project/
+      </a>
+    </div>
+  </header>
+
+  <nav>
+    <a href="index.html">Home Page</a>
+    <a href="etl_pipeline.html">ETL Pipeline Documentation</a>
+    <a href="insights.html">Insights</a>
+    <a href="team_contribution.html">Team Contributions</a>
+    <a href="presentation.html">About / Presentation</a>
+  </nav>
+
+  <main>
+    <section id="architecture">
+      <span style="background:#dbeafe;color:#1e3a8a;font-size:0.78rem;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:1px;text-transform:uppercase;">System Design</span>
+      <h2 style="margin-top:14px;">System Architecture</h2>
+      <p>The system architecture diagram illustrates how healthcare data moves through the ETL workflow, beginning with source FHIR data, passing through transformation and terminology mapping, and ending in a target system or HL7 v2 message format.</p>
+      <div style="background:#eff6ff;border:1px solid #dbeafe;border-radius:14px;padding:40px 20px;margin-top:16px;text-align:center;">
+        <div style="display:flex;align-items:center;justify-content:center;gap:30px;flex-wrap:wrap;">
+          <div style="background:#3730a3;color:white;padding:20px 28px;border-radius:10px;font-weight:600;font-size:0.95rem;">OpenEMR FHIR Server<br><span style="font-size:0.8rem;font-weight:400;">(Source)</span></div>
+          <div style="text-align:center;">
+            <div style="font-size:0.8rem;font-weight:700;color:#1e3a8a;margin-bottom:4px;">GET</div>
+            <div style="width:80px;height:2px;background:#2563eb;margin:0 auto;"></div>
+            <div style="font-size:0.75rem;color:#64748b;margin-top:4px;">Patient, Condition,<br>Observation, Procedure</div>
+          </div>
+          <div style="background:#1e40af;color:white;padding:20px 28px;border-radius:10px;font-weight:600;font-size:0.95rem;">Hermes Terminology<br><span style="font-size:0.8rem;font-weight:400;">SNOMED CT / ICD-10</span></div>
+          <div style="text-align:center;">
+            <div style="font-size:0.8rem;font-weight:700;color:#1e3a8a;margin-bottom:4px;">POST</div>
+            <div style="width:80px;height:2px;background:#2563eb;margin:0 auto;"></div>
+            <div style="font-size:0.75rem;color:#64748b;margin-top:4px;">FHIR Resources<br>+ HL7 v2 Message</div>
+          </div>
+          <div style="background:#3730a3;color:white;padding:20px 28px;border-radius:10px;font-weight:600;font-size:0.95rem;">Primary Care EHR<br><span style="font-size:0.8rem;font-weight:400;">FHIR Server (Target)</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="overview">
+      <h2>Project Overview</h2>
+      <p>The goal of this project is to design and implement an ETL (Extract, Transform, Load) pipeline using Python and FHIR APIs to support healthcare data interoperability. The main purpose is to showcase how patient data can be retrieved from a FHIR server, transformed using standardized clinical terminologies, and loaded into another system or converted into a different format for communication purposes.</p>
+      <p>In healthcare, data is often stored in different systems that do not easily communicate with each other. This project highlights the importance of an ETL pipeline in ensuring accurate and consistent data exchange across platforms.</p>
+    </section>
+
+    <section id="purpose">
+      <h2>Purpose of the ETL Pipeline</h2>
+      <p>The pipeline is designed to retrieve patient and condition data from a FHIR-compliant source, process and standardize it using clinical terminology such as SNOMED CT, and deliver structured information into a usable format for another system. More specifically, the pipeline:</p>
+      <ul>
+        <li>Retrieves clinical resources such as patient demographics and conditions from the OpenEMR FHIR server</li>
+        <li>Transforms the data by identifying parent and child SNOMED CT concepts and mapping them to ICD-10-CM codes</li>
+        <li>Loads the data into a target FHIR system or converts it into an HL7 v2 message format</li>
+      </ul>
+    </section>
+
+    <section id="tools">
+      <h2>Key Tools and Technologies</h2>
+      <div class="tool-grid">
+        <div class="card">
+          <h3>Python</h3>
+          <p>Main programming language used to implement the ETL workflow, make API calls, retrieve data, transform clinical information, and generate structured outputs.</p>
+        </div>
+        <div class="card">
+          <h3>FHIR API</h3>
+          <p>Used to access and exchange healthcare data in a standardized format. Resources include Patient, Condition, Procedure, and Observation.</p>
+        </div>
+        <div class="card">
+          <h3>Hermes (SNOMED CT)</h3>
+          <p>Terminology server used to look up parent and child SNOMED concepts using ECL queries and map SNOMED codes to ICD-10-CM.</p>
+        </div>
+        <div class="card">
+          <h3>ICD-10-CM</h3>
+          <p>Diagnosis classification codes. SNOMED CT conditions are automatically mapped to ICD codes via Hermes refsets.</p>
+        </div>
+        <div class="card">
+          <h3>HL7 v2</h3>
+          <p>Legacy healthcare messaging standard. The pipeline generates an ADT A01 message using the hl7apy Python library.</p>
+        </div>
+        <div class="card">
+          <h3>OpenEMR + Primary Care FHIR</h3>
+          <p>OpenEMR is the source EHR system. The Primary Care FHIR server is the target where transformed resources are loaded.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="deliverables">
+      <h2>Project Deliverables</h2>
+      <div class="deliverable-grid">
+        <div class="card">
+          <h3>Task 1</h3>
+          <p>Patient and Parent Condition created on Primary Care server. SNOMED parent concept found via Hermes ECL.</p>
+        </div>
+        <div class="card">
+          <h3>Task 2</h3>
+          <p>Child Condition created using SNOMED child concept from Hermes ECL constraint.</p>
+        </div>
+        <div class="card">
+          <h3>Task 3</h3>
+          <p>Blood Pressure Observation (128/85 mmHg) posted to Primary Care server. Includes interpretation and body site.</p>
+        </div>
+        <div class="card">
+          <h3>Task 4</h3>
+          <p>Procedure (Clavicle X-ray) created on Primary Care server after checking OpenEMR for existing procedures.</p>
+        </div>
+        <div class="card">
+          <h3>Task 5</h3>
+          <p>HL7 v2 ADT A01 message generated with ICD-10 code I10 mapped automatically via Hermes refset.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="documentation">
+      <h2>Documentation Pages</h2>
+      <div class="documentation-grid">
+        <div class="card">
+          <h3><a href="etl_pipeline.html">ETL Pipeline Documentation</a></h3>
+          <p>Detailed walkthrough of all five coding tasks, FHIR search parameters, SNOMED mapping, and code examples.</p>
+        </div>
+        <div class="card">
+          <h3><a href="insights.html">Insights</a></h3>
+          <p>Key findings from the project including patient data summary, SNOMED hierarchy, ICD-10 mapping, and challenges.</p>
+        </div>
+        <div class="card">
+          <h3><a href="team_contribution.html">Team Contributions</a></h3>
+          <p>Individual roles and contributions from each team member across the five coding tasks.</p>
+        </div>
+        <div class="card">
+          <h3><a href="presentation.html">About / Presentation</a></h3>
+          <p>Full project presentation including ETL overview, task demonstrations, and interoperability discussion.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>B581 Health Information Standards &mdash; Indiana University Indianapolis &mdash; Spring 2026</p>
+  </footer>
+
+</body>
+</html>

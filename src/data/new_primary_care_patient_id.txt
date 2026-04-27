@@ -1,0 +1,5 @@
+openemr_patient_id="9d0432ce-07ad-42c4-953b-e448fd17d685"
+primary_patient_id="13"
+patient_name="Smith, Emma"
+snomed_code="59621000"
+snomed_term=""

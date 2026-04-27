@@ -1,0 +1,4 @@
+MSH|^~\&|OpenEMR|OpenEMR_FHIR|PrimaryCareEHR|HL7Module|20260415183000||ADT^A01|MSG00001|P|2.5
+PID|1||9d0432ce-07ad-42c4-953b-e448fd17d685||Smith^Emma||20120430|F|||1023 Cartwright Viaduct^^Newton^Massachusetts^02468
+PV1|1|O
+DG1|1||I10.X^ICD-10 Term^I10|

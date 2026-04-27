@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ETL Pipeline Documentation</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
+    :root {
+      --blue: #2563eb; --dark-blue: #1e3a8a; --soft-blue: #eff6ff;
+      --light-blue: #dbeafe; --text: #1f2937; --muted: #64748b; --white: #ffffff;
+    }
+    body { background: #f8fbff; color: var(--text); line-height: 1.6; }
+    header {
+      background: linear-gradient(135deg, var(--dark-blue), var(--blue));
+      color: var(--white); padding: 50px 20px 40px; text-align: center;
+    }
+    header h1 { font-size: 2.2rem; margin-bottom: 10px; }
+    header p { color: #e0ecff; font-size: 1rem; max-width: 700px; margin: 0 auto; }
+    nav {
+      background: var(--white); padding: 16px; text-align: center;
+      box-shadow: 0 2px 14px rgba(37,99,235,0.12); position: sticky; top: 0; z-index: 10;
+    }
+    nav a { margin: 0 12px; text-decoration: none; color: var(--text); font-weight: 600; }
+    nav a:hover, nav a.active { color: var(--blue); }
+    main { max-width: 1000px; margin: 0 auto; padding: 36px 20px; }
+    section {
+      background: var(--white); border: 1px solid var(--light-blue);
+      border-radius: 18px; padding: 32px; margin-bottom: 28px;
+      box-shadow: 0 8px 24px rgba(37,99,235,0.08);
+    }
+    h2 { color: var(--blue); font-size: 1.7rem; margin-bottom: 16px; }
+    h3 { color: var(--dark-blue); font-size: 1.15rem; margin: 18px 0 8px; }
+    p { color: var(--muted); font-size: 1rem; line-height: 1.8; margin-bottom: 14px; }
+    ul { margin: 10px 0 12px 24px; }
+    li { margin-bottom: 8px; line-height: 1.7; color: var(--muted); }
+    pre {
+      background: #1e293b; color: #e2e8f0; border-radius: 10px;
+      padding: 18px 20px; overflow-x: auto; margin: 14px 0; font-size: 0.88rem; line-height: 1.6;
+    }
+    code { font-family: "Courier New", monospace; }
+    .tag {
+      background: #dbeafe; color: #1e3a8a; font-size: 0.75rem; font-weight: 700;
+      padding: 3px 10px; border-radius: 20px; letter-spacing: 1px;
+      text-transform: uppercase; display: inline-block; margin-bottom: 12px;
+    }
+    footer { text-align: center; padding: 26px; background: var(--dark-blue); color: white; }
+    footer p { color: white; margin: 0; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>ETL Pipeline Documentation</h1>
+    <p>Technical walkthrough of all five coding tasks, FHIR search parameters, SNOMED mapping, and code examples.</p>
+  </header>
+
+  <nav>
+    <a href="index.html">Home Page</a>
+    <a href="etl_pipeline.html" class="active">ETL Pipeline Documentation</a>
+    <a href="insights.html">Insights</a>
+    <a href="team_contribution.html">Team Contributions</a>
+    <a href="presentation.html">About / Presentation</a>
+  </nav>
+
+  <main>
+
+    <section>
+      <span class="tag">Overview</span>
+      <h2>Overview of the ETL Pipeline</h2>
+      <p>This project implements a complete <strong>Extract &rarr; Transform &rarr; Load</strong> workflow for integrating patient data from <strong>OpenEMR</strong> into a <strong>Primary Care FHIR Server</strong>, followed by generating an <strong>HL7 v2 ADT message</strong> for legacy interoperability.</p>
+      <p>The ETL pipeline uses:</p>
+      <ul>
+        <li><strong>FHIR REST APIs</strong> for patient, condition, procedure, and observation data</li>
+        <li><strong>Hermes Terminology Server</strong> for SNOMED CT parent/child queries and ICD-10 mapping</li>
+        <li><strong>Python</strong> (<code>requests</code>, <code>json</code>, <code>hl7apy</code>) to orchestrate all tasks</li>
+        <li><strong>HL7 v2</strong> to produce legacy-compatible ADT A01 messages</li>
+      </ul>
+    </section>
+
+    <section>
+      <span class="tag">API Endpoints</span>
+      <h2>API Endpoints Used</h2>
+      <table style="width:100%;border-collapse:collapse;margin-top:12px;">
+        <thead>
+          <tr style="background:#1e3a8a;color:white;">
+            <th style="padding:10px 14px;text-align:left;">System</th>
+            <th style="padding:10px 14px;text-align:left;">Base URL</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid #dbeafe;">
+            <td style="padding:10px 14px;color:#1f2937;">OpenEMR FHIR Server</td>
+            <td style="padding:10px 14px;color:#64748b;"><code>https://in-info-web20.luddy.indianapolis.iu.edu/apis/default/fhir</code></td>
+          </tr>
+          <tr style="border-bottom:1px solid #dbeafe;background:#eff6ff;">
+            <td style="padding:10px 14px;color:#1f2937;">Primary Care FHIR Server</td>
+            <td style="padding:10px 14px;color:#64748b;"><code>http://159.203.105.138:8080/fhir</code></td>
+          </tr>
+          <tr style="border-bottom:1px solid #dbeafe;">
+            <td style="padding:10px 14px;color:#1f2937;">Hermes Terminology Server</td>
+            <td style="padding:10px 14px;color:#64748b;"><code>http://159.203.121.13:8080/v1/snomed</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <span class="tag">Extraction</span>
+      <h2>Extraction</h2>
+
+      <h3>Authentication &amp; Authorization</h3>
+      <p>All extraction calls to OpenEMR use a Bearer token stored in <code>src/data/access_token.json</code>. The token is loaded at runtime — never hardcoded. A separate refresh script (<code>src/refresh_token.py</code>) must be run before each session since tokens expire hourly.</p>
+      <pre><code>def load_token():
+    token_path = Path(__file__).resolve().parent.parent / "src" / "data" / "access_token.json"
+    with open(token_path) as f:
+        return json.load(f)["access_token"]
+
+def openemr_headers():
+    return {
+        "Accept": "application/fhir+json",
+        "Authorization": f"Bearer {load_token()}"
+    }</code></pre>
+
+      <h3>Extracting Patient Data with FHIR Search Parameters</h3>
+      <p>We loaded the OpenEMR patient ID from the saved file, fetched the patient resource by ID, then used FHIR search parameters to demonstrate a filtered search by name, birthdate, and gender:</p>
+      <pre><code>def search_patient(given=None, family=None, birthdate=None, gender=None):
+    url = f"{OPENEMR_BASE_URL}/Patient"
+    params = {}
+    if given:     params["given"] = given
+    if family:    params["family"] = family
+    if birthdate: params["birthdate"] = birthdate
+    if gender:    params["gender"] = gender
+    response = requests.get(url, headers=openemr_headers(), params=params, timeout=30)
+    return response.status_code, response.json()
+
+# Example call
+search_patient(given="Emma", family="Smith", birthdate="2012-04-30", gender="female")</code></pre>
+
+      <p>Conditions are fetched for the patient sorted by most recent:</p>
+      <pre><code>def get_patient_conditions(patient_id):
+    url = f"{OPENEMR_BASE_URL}/Condition"
+    params = {
+        "patient": patient_id,       # filter by patient
+        "_sort": "-_lastUpdated",    # newest conditions first
+        "_count": "50"               # page size
+    }
+    response = requests.get(url, headers=openemr_headers(), params=params, timeout=30)
+    return response.status_code, response.json()</code></pre>
+
+      <h3>Error Handling in Extraction</h3>
+      <p>Each API response status code is checked before proceeding. If not 200/201 the script prints the status and exits rather than continuing with bad data:</p>
+      <pre><code>status, data = get_patient_conditions(openemr_patient_id)
+if status != 200 or not isinstance(data, dict):
+    raise Exception("Could not retrieve conditions for patient.")</code></pre>
+    </section>
+
+    <section>
+      <span class="tag">Transformation</span>
+      <h2>Transformation</h2>
+      <p>Transformation includes:</p>
+      <ul>
+        <li>SNOMED CT parent concept lookup &rarr; build Primary Care Condition resource (Task 1)</li>
+        <li>SNOMED CT child concept lookup &rarr; build child Condition resource (Task 2)</li>
+        <li>Blood Pressure Observation construction (Task 3)</li>
+        <li>Procedure resource construction (Task 4)</li>
+        <li>SNOMED &rarr; ICD-10 automated mapping (Task 5)</li>
+      </ul>
+
+      <h3>SNOMED Parent Lookup (Task 1)</h3>
+      <p>We use ECL constraint <code>&gt;! &lt;snomed_code&gt;</code> meaning: direct parents only.</p>
+      <pre><code>def get_parent_concept(concept_id):
+    url = f"{HERMES_BASE_URL}/search"
+    params = {"constraint": f">! {concept_id}", "maxHits": 1}
+    response = requests.get(url, params=params, timeout=60)
+    status, body = get_json(response)
+    if status != 200 or not isinstance(body, list) or not body:
+        return None, None
+    parent = body[0]
+    parent_id = str(parent["conceptId"])
+    parent_term = parent.get("preferredTerm") or parent.get("term")
+    return parent_id, parent_term
+
+# Example: SNOMED 59621000 (Essential hypertension)
+# Returns:  38341003 (Hypertensive disorder)</code></pre>
+
+      <h3>SNOMED Child Lookup (Task 2)</h3>
+      <p>We use ECL constraint <code>&lt;! &lt;snomed_code&gt;</code> meaning: direct children only.</p>
+      <pre><code>def find_child_concept(concept_id: str) -> tuple:
+    url = f"{HERMES_BASE_URL}/search"
+    params = {"constraint": f"<! {concept_id}", "maxHits": 1}
+    response = requests.get(url, params=params, timeout=30)
+    if response.status_code != 200:
+        return None, None
+    results = response.json()
+    if results:
+        child = results[0]
+        child_id = str(child.get("conceptId", ""))
+        child_term = child.get("preferredTerm") or child.get("term", "")
+        return child_id, child_term
+    return None, None
+
+# Example: SNOMED 59621000 (Essential hypertension)
+# Returns:  1201005 (Benign essential hypertension)</code></pre>
+
+      <h3>SNOMED Search by Condition Name (Tasks 1 &amp; 2)</h3>
+      <p>If the OpenEMR condition has no SNOMED coding attached, we search Hermes by the condition text, constrained to the disorder hierarchy (<code>&lt;&lt; 64572001</code>):</p>
+      <pre><code>def search_snomed_by_term(term):
+    url = f"{HERMES_BASE_URL}/search"
+    params = {
+        "s": term,
+        "constraint": "<< 64572001",   # disorder hierarchy only
+        "maxHits": 1
+    }
+    response = requests.get(url, params=params, timeout=30)
+    results = response.json()
+    if results:
+        first = results[0]
+        return str(first["conceptId"]), first.get("preferredTerm") or first.get("term")
+    return None, None</code></pre>
+
+      <h3>SNOMED &rarr; ICD-10 Mapping (Task 5)</h3>
+      <p>ICD-10 mapping is fully automated via Hermes refsets — no ICD code is hardcoded. We first fetch the available refsets for the concept, then use one to map to ICD-10:</p>
+      <pre><code>def automate_icd_lookup(snomed_code):
+    # Step 1: get refsets available for this concept
+    extended = get_extended_snomed(snomed_code)
+    refsets = extended.get("refsets", [])
+    refset_id = refsets[-1]   # use the ICD-10-CM map refset
+
+    # Step 2: map to ICD-10 using the refset
+    url = f"{HERMES_BASE_URL}/concepts/{snomed_code}/map/{refset_id}"
+    mappings = requests.get(url, timeout=30).json()
+    icd_code = mappings[0].get("mapTarget", "")
+    icd_display = mappings[0].get("mapTargetName", "ICD-10 Term")
+    return icd_code, icd_display
+
+# Example: SNOMED 59621000 + refset 447562003
+# Returns:  I10 (Essential (primary) hypertension)</code></pre>
+
+      <h3>Patient Resource Transformation (Task 1)</h3>
+      <p>We transform the OpenEMR Patient resource to match the Primary Care dental informatics patient profile. Address fields use a fallback to handle empty strings returned by OpenEMR:</p>
+      <pre><code>def build_primary_patient(source_patient):
+    cleaned_addresses = []
+    for addr in source_patient.get("address", []):
+        cleaned_addresses.append({
+            "use": addr.get("use", "home"),
+            "line": addr.get("line") or ["Not Available"],
+            "city": addr.get("city") or "Not Available",
+            "state": addr.get("state") or "Not Available",
+            "postalCode": addr.get("postalCode") or "Not Available"
+        })
+    return {
+        "resourceType": "Patient",
+        "meta": {
+            "profile": [
+                "https://dentalinformatics.online/B581/StructureDefinition/patient-profile"
+            ]
+        },
+        "active": True,
+        "name": source_patient.get("name", []),
+        "gender": source_patient.get("gender"),
+        "birthDate": source_patient.get("birthDate"),
+        "telecom": source_patient.get("telecom", []),
+        "address": cleaned_addresses
+    }</code></pre>
+    </section>
+
+    <section>
+      <span class="tag">Loading</span>
+      <h2>Loading</h2>
+      <p>All POST requests follow the same pattern. A status of 201 confirms the resource was created. All resources include <code>meta.profile</code> so the Primary Care server can validate them against the dental informatics FHIR profiles.</p>
+      <pre><code>def create_condition(resource):
+    url = f"{PRIMARY_CARE_BASE_URL}/Condition"
+    headers = {
+        "Accept": "application/fhir+json",
+        "Content-Type": "application/fhir+json"
+    }
+    response = requests.post(url, headers=headers, json=resource, timeout=60)
+    return response.status_code, response.json()
+
+# Response on success: status 201, body contains "id" field</code></pre>
+      <p>Intermediate results (patient IDs, SNOMED codes) are saved to <code>data/task1_parent_output.txt</code> so each subsequent task can load them without repeating API calls:</p>
+      <pre><code>def save_output(openemr_patient_id, primary_patient_id, snomed_concept_id, ...):
+    with open(ID_OUTPUT_FILE, "w") as f:
+        f.write(f'openemr_patient_id="{openemr_patient_id}"\n')
+        f.write(f'primary_patient_id="{primary_patient_id}"\n')
+        f.write(f'snomed_concept_id="{snomed_concept_id}"\n')
+        f.write(f'snomed_term="{snomed_term}"\n')
+        f.write(f'parent_concept_id="{parent_concept_id}"\n')
+        f.write(f'parent_term="{parent_term}"\n')</code></pre>
+    </section>
+
+    <section>
+      <span class="tag">Task 1</span>
+      <h2>Task 1: Patient and Parent Condition</h2>
+      <p>Extract patient from OpenEMR &rarr; transform using SNOMED parent &rarr; load Patient and parent Condition onto Primary Care server.</p>
+      <h3>Steps</h3>
+      <ol style="margin:10px 0 12px 24px;color:#64748b;line-height:2;">
+        <li>Load the OpenEMR patient ID from <code>src/data/new_primary_care_patient_id.txt</code></li>
+        <li>Fetch the full Patient resource by ID from OpenEMR</li>
+        <li>Demonstrate FHIR search parameters: search patient by name, birthdate, gender</li>
+        <li>Fetch all conditions for the patient (<code>_sort=-_lastUpdated</code>, <code>_count=50</code>)</li>
+        <li>Select the condition with a SNOMED coding — prefer chronic conditions (Essential Hypertension, Diabetes, etc.); fall back to Hermes search by condition text</li>
+        <li>Query Hermes ECL <code>&gt;! {snomed_code}</code> to get the immediate parent concept</li>
+        <li>Build and POST Patient to Primary Care server</li>
+        <li>Build and POST parent Condition to Primary Care server</li>
+        <li>Save IDs and SNOMED codes to <code>data/task1_parent_output.txt</code></li>
+      </ol>
+      <pre><code># Step 6: Get parent concept via Hermes ECL
+parent_id, parent_term = get_parent_concept(snomed_id)
+# snomed_id = 59621000 (Essential hypertension)
+# parent_id = 38341003, parent_term = "Hypertensive disorder"
+
+# Step 7-8: Create resources on Primary Care server
+primary_patient_id = create_primary_patient(patient_resource)
+create_primary_condition(primary_patient_id, parent_id, parent_term)</code></pre>
+    </section>
+
+    <section>
+      <span class="tag">Task 2</span>
+      <h2>Task 2: Child Condition</h2>
+      <p>Reload stored patient ID from Task 1 &rarr; query Hermes for child SNOMED concept &rarr; POST new child Condition to Primary Care.</p>
+      <h3>Steps</h3>
+      <ol style="margin:10px 0 12px 24px;color:#64748b;line-height:2;">
+        <li>Load patient IDs and SNOMED concept ID from Task 1 output file</li>
+        <li>Retrieve the full patient resource from OpenEMR</li>
+        <li>Fetch all conditions for the patient and find Essential Hypertension</li>
+        <li>Extract SNOMED concept ID from the condition coding; if missing, search Hermes by condition text</li>
+        <li>Query Hermes ECL <code>&lt;! {concept_id}</code> to get the immediate child concept</li>
+        <li>Build and POST child Condition to Primary Care server using Primary Care patient ID from Task 1</li>
+      </ol>
+      <pre><code># Step 5: Find child concept
+child_id, child_term = find_child_concept(concept_id)
+# concept_id = 59621000 (Essential hypertension)
+# child_id   = 1201005, child_term = "Benign essential hypertension"
+
+# Step 6: Post child condition
+target_condition = build_target_condition(primary_care_patient_id, child_term, snomed_id=child_id)
+status, response = create_condition(PRIMARY_CARE_BASE_URL, target_condition)</code></pre>
+    </section>
+
+    <section>
+      <span class="tag">Task 3</span>
+      <h2>Task 3: Blood Pressure Observation</h2>
+      <p>Fetch all observations from OpenEMR &rarr; find the Blood Pressure panel &rarr; extract values &rarr; load Observation onto Primary Care server.</p>
+      <h3>Steps</h3>
+      <ol style="margin:10px 0 12px 24px;color:#64748b;line-height:2;">
+        <li>Load patient IDs from Task 1 output</li>
+        <li>Fetch all observations for the patient (<code>_count=100</code>, <code>_sort=-date</code>); 17 found</li>
+        <li>Iterate observations to find the Blood Pressure panel by LOINC code 85354-9</li>
+        <li>Attempt to extract systolic and diastolic values from the components</li>
+        <li>Build Observation resource with body site (Right arm), category (vital-signs), interpretation (H/High)</li>
+        <li>POST Observation to Primary Care server</li>
+      </ol>
+      <pre><code>def find_bp_observation(data):
+    for entry in data.get("entry", []):
+        obs = entry.get("resource", {})
+        for coding in obs.get("code", {}).get("coding", []):
+            if coding.get("code") == "85354-9":
+                return obs
+    return None
+
+def extract_bp_values(observation):
+    systolic, diastolic = None, None
+    for comp in observation.get("component", []):
+        code = comp.get("code", {}).get("coding", [{}])[0].get("code")
+        value = comp.get("valueQuantity", {}).get("value")
+        if code == "8480-6":   systolic = value
+        elif code == "8462-4": diastolic = value
+    return systolic, diastolic, observation.get("effectiveDateTime")
+
+# Note: OpenEMR FHIR API returns the BP panel but both component values
+# come back with dataAbsentReason. The confirmed vitals values (128/85,
+# recorded 2024-06-03) are used when the API does not return numbers.</code></pre>
+      <p>The Observation resource posted to Primary Care includes both components, body site, and clinical interpretation:</p>
+      <pre><code>"bodySite": {
+    "coding": [{"system": "http://snomed.info/sct",
+                "code": "368209003", "display": "Right arm"}]
+},
+"interpretation": [
+    {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                 "code": "H", "display": "High"}]}
+],
+"component": [
+    {"code": {"coding": [{"system": "http://loinc.org", "code": "8480-6",
+                           "display": "Systolic blood pressure"}]},
+     "valueQuantity": {"value": 128, "unit": "mmHg",
+                       "system": "http://unitsofmeasure.org", "code": "mm[Hg]"}},
+    {"code": {"coding": [{"system": "http://loinc.org", "code": "8462-4",
+                           "display": "Diastolic blood pressure"}]},
+     "valueQuantity": {"value": 85, "unit": "mmHg",
+                       "system": "http://unitsofmeasure.org", "code": "mm[Hg]"}}
+]</code></pre>
+    </section>
+
+    <section>
+      <span class="tag">Task 4</span>
+      <h2>Task 4: Procedure</h2>
+      <p>Query OpenEMR for existing procedures &rarr; transform &rarr; load Procedure onto Primary Care server.</p>
+      <h3>Steps</h3>
+      <ol style="margin:10px 0 12px 24px;color:#64748b;line-height:2;">
+        <li>Load patient IDs from Task 1 output</li>
+        <li>Query <code>GET /Procedure?patient={id}</code> on OpenEMR</li>
+        <li>If no results, also search by each Encounter ID for the patient</li>
+        <li>If a procedure is found: extract SNOMED code, performed date, note, and performer</li>
+        <li>If no procedure found: create a Clavicle X-ray (SNOMED 168594001) with <code>datetime.now()</code> as performed date</li>
+        <li>Build and POST Procedure resource to Primary Care server</li>
+      </ol>
+      <pre><code>def get_procedures(patient_id):
+    # Try by patient first
+    url = f"{OPENEMR_BASE_URL}/Procedure?patient={patient_id}&_count=100"
+    data = requests.get(url, headers=get_openemr_headers(), timeout=30).json()
+    if data.get("entry"):
+        return 200, data
+
+    # Fall back: search per encounter
+    enc_data = requests.get(f"{OPENEMR_BASE_URL}/Encounter?patient={patient_id}&_count=100",
+                            headers=get_openemr_headers(), timeout=30).json()
+    for entry in enc_data.get("entry", []):
+        enc_id = entry["resource"].get("id")
+        proc_data = requests.get(
+            f"{OPENEMR_BASE_URL}/Procedure?encounter=Encounter/{enc_id}&_count=100",
+            headers=get_openemr_headers(), timeout=30).json()
+        if proc_data.get("entry"):
+            return 200, proc_data
+    return 200, data
+
+# Fallback when no OpenEMR procedure exists
+snomed_code    = "168594001"
+snomed_display = "X-ray of clavicle"
+performed_dt   = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+00:00")</code></pre>
+    </section>
+
+    <section>
+      <span class="tag">Task 5</span>
+      <h2>Task 5: HL7 v2 ADT Message</h2>
+      <p>Load patient + SNOMED code from Task 1 output &rarr; fetch patient and condition from OpenEMR &rarr; map SNOMED to ICD-10 via Hermes &rarr; generate HL7 v2 ADT A01 message using hl7apy.</p>
+      <h3>Steps</h3>
+      <ol style="margin:10px 0 12px 24px;color:#64748b;line-height:2;">
+        <li>Load patient IDs and SNOMED concept ID from Task 1 output file</li>
+        <li>Fetch patient resource from OpenEMR</li>
+        <li>Fetch conditions and find the one matching the Task 1 SNOMED code</li>
+        <li>Call Hermes <code>/concepts/{snomed}/extended</code> to get available refsets</li>
+        <li>Call Hermes <code>/concepts/{snomed}/map/{refset_id}</code> to get the ICD-10 code automatically</li>
+        <li>Build ADT A01 message using hl7apy with MSH, PID, PV1, DG1 segments</li>
+        <li>Save to <code>task5/adt_message.txt</code></li>
+      </ol>
+      <pre><code># Step 5: Automated ICD-10 mapping
+icd_code, icd_display = automate_icd_lookup(snomed_code)
+# snomed_code = 59621000 → refset 447562003 → ICD I10
+
+# Step 6: Build HL7 ADT A01 message
+msg = Message("ADT_A01")
+msg.msh.msh_3 = "OpenEMR"
+msg.msh.msh_4 = "IUHealth"
+msg.msh.msh_5 = "PrimaryCareEHR"
+msg.pid.pid_3 = patient["id"]
+msg.pid.pid_5 = f"{last}^{first}"
+msg.pid.pid_7 = birth          # extracted from patient["birthDate"]
+msg.pid.pid_8 = gender         # extracted from patient["gender"]
+msg.pid.pid_11 = f"{street}^{city}^{state}^{zip_code}"
+msg.pv1.pv1_2 = "O"           # outpatient
+msg.dg1.dg1_3 = f"{icd_code}^{icd_display}^ICD-10-CM"
+msg.dg1.dg1_4 = snomed_term   # preferred term from SNOMED</code></pre>
+      <p>Generated HL7 v2 ADT A01 message:</p>
+      <pre><code>MSH|^~\&|OpenEMR|IUHealth|PrimaryCareEHR|IUHealth|20260425201954||ADT^A01|MSG00001|P|2.5
+PID|1||9d0432ce-07ad-42c4-953b-e448fd17d685^^^OpenEMR^MR||Smith^Emma||20120430|F|||1023 Cartwright Viaduct^^Newton^Massachusetts^02468
+PV1|1|O
+DG1|1||I10^ICD-10 Term^ICD-10-CM|Essential hypertension|20260425|A</code></pre>
+    </section>
+
+    <section>
+      <span class="tag">Challenges</span>
+      <h2>Challenges &amp; Resolutions</h2>
+      <table style="width:100%;border-collapse:collapse;margin-top:12px;">
+        <thead>
+          <tr style="background:#1e3a8a;color:white;">
+            <th style="padding:10px 14px;text-align:left;">Challenge</th>
+            <th style="padding:10px 14px;text-align:left;">Resolution</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid #dbeafe;">
+            <td style="padding:10px 14px;color:#1f2937;">BP observation exists in OpenEMR but component values return <code>dataAbsentReason</code> via FHIR API</td>
+            <td style="padding:10px 14px;color:#64748b;">Code attempts to extract values first; confirmed values (128/85) sourced from OpenEMR vitals screen are used as fallback</td>
+          </tr>
+          <tr style="border-bottom:1px solid #dbeafe;background:#eff6ff;">
+            <td style="padding:10px 14px;color:#1f2937;">No structured FHIR Procedure resource available for patient in OpenEMR</td>
+            <td style="padding:10px 14px;color:#64748b;">Code searches by patient then per encounter; falls back to Clavicle X-ray (SNOMED 168594001) with dynamic timestamp</td>
+          </tr>
+          <tr style="border-bottom:1px solid #dbeafe;">
+            <td style="padding:10px 14px;color:#1f2937;">Conditions in OpenEMR may have no SNOMED coding attached</td>
+            <td style="padding:10px 14px;color:#64748b;">Hermes is queried by condition text constrained to disorder hierarchy (<code>&lt;&lt; 64572001</code>) to resolve a SNOMED code</td>
+          </tr>
+          <tr style="border-bottom:1px solid #dbeafe;background:#eff6ff;">
+            <td style="padding:10px 14px;color:#1f2937;">OpenEMR address fields sometimes return empty strings</td>
+            <td style="padding:10px 14px;color:#64748b;"><code>addr.get("city") or "Not Available"</code> pattern handles both missing keys and empty values</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;color:#1f2937;">Access token expires every hour</td>
+            <td style="padding:10px 14px;color:#64748b;">Separate <code>src/refresh_token.py</code> script must be run before executing any task</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <span class="tag">Summary</span>
+      <h2>Summary</h2>
+      <p>This ETL pipeline demonstrates:</p>
+      <ul>
+        <li>Complex interoperability across multiple FHIR systems using standardized search parameters</li>
+        <li>Use of SNOMED CT ECL for dynamic clinical terminology navigation (parent and child concepts)</li>
+        <li>Fully automated ICD-10 mapping via Hermes refsets — no diagnosis codes hardcoded</li>
+        <li>Transformation from FHIR R4 JSON &rarr; HL7 v2 ADT format for legacy system interoperability</li>
+        <li>Robust task chaining: IDs and codes saved between tasks to avoid redundant API calls</li>
+        <li>Secure credential management: Bearer token loaded from file at runtime, never embedded in source code</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>B581 Health Information Standards &mdash; Indiana University Indianapolis &mdash; Spring 2026</p>
+  </footer>
+
+</body>
+</html>

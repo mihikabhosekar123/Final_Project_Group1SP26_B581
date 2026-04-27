@@ -1,0 +1,49 @@
+{
+  "resourceType": "Procedure",
+  "meta": {
+    "profile": [
+      "https://dentalinformatics.online/B581/StructureDefinition/procedure-profile"
+    ]
+  },
+  "identifier": [
+    {
+      "system": "urn:uuid",
+      "value": "proc-001"
+    }
+  ],
+  "status": "completed",
+  "code": {
+    "coding": [
+      {
+        "system": "http://snomed.info/sct",
+        "code": "168594001",
+        "display": "Plain X-ray of clavicle"
+      }
+    ],
+    "text": "Plain X-ray of clavicle"
+  },
+  "subject": {
+    "reference": "Patient/1184"
+  },
+  "performer": [
+    {
+      "actor": {
+        "reference": "Practitioner/8"
+      }
+    }
+  ],
+  "recorder": {
+    "reference": "Practitioner/8"
+  },
+  "performedDateTime": "2026-04-26T23:49:16+00:00",
+  "followUp": [
+    {
+      "text": "Routine follow-up in 2 weeks"
+    }
+  ],
+  "note": [
+    {
+      "text": "Plain X-ray of clavicle. No abnormalities detected. Procedure completed successfully."
+    }
+  ]
+}
