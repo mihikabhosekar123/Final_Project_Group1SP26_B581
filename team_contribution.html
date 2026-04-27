@@ -4,300 +4,185 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Team Contributions</title>
-
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: "Segoe UI", Arial, sans-serif;
-    }
-
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
     :root {
-      --blue: #2563eb;
-      --dark-blue: #1e3a8a;
-      --navy: #0f172a;
-      --soft-blue: #eff6ff;
-      --light-blue: #dbeafe;
-      --white: #ffffff;
-      --text: #1f2937;
-      --muted: #64748b;
-      --accent: #38bdf8;
+      --blue: #2563eb; --dark-blue: #1e3a8a; --soft-blue: #eff6ff;
+      --light-blue: #dbeafe; --text: #1f2937; --muted: #64748b; --white: #ffffff;
     }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
-      color: var(--text);
-      line-height: 1.7;
-    }
-
+    body { background: #f8fbff; color: var(--text); line-height: 1.6; }
     header {
-      background: radial-gradient(circle at top left, #38bdf8 0%, transparent 30%),
-                  linear-gradient(135deg, var(--navy), var(--dark-blue), var(--blue));
-      color: white;
-      padding: 80px 20px 60px;
-      text-align: center;
+      background: linear-gradient(135deg, var(--dark-blue), var(--blue));
+      color: var(--white); padding: 50px 20px 40px; text-align: center;
     }
-
-    .hero-badge {
-      display: inline-block;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      color: #e0f2fe;
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      margin-bottom: 18px;
-    }
-
-    header h1 {
-      font-size: 3rem;
-      margin-bottom: 16px;
-    }
-
-    header p {
-      max-width: 830px;
-      margin: 0 auto;
-      font-size: 1.12rem;
-      color: #dbeafe;
-    }
-
+    header h1 { font-size: 2.2rem; margin-bottom: 10px; }
+    header p { color: #e0ecff; font-size: 1rem; max-width: 700px; margin: 0 auto; }
     nav {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      padding: 16px;
-      text-align: center;
-      box-shadow: 0 3px 18px rgba(37, 99, 235, 0.12);
+      background: var(--white); padding: 16px; text-align: center;
+      box-shadow: 0 2px 14px rgba(37,99,235,0.12); position: sticky; top: 0; z-index: 10;
     }
-
-    nav a {
-      display: inline-block;
-      color: var(--text);
-      text-decoration: none;
-      font-weight: 700;
-      margin: 6px 10px;
-      padding: 8px 12px;
-      border-radius: 999px;
-    }
-
-    nav a:hover {
-      background: var(--soft-blue);
-      color: var(--blue);
-    }
-
-    main {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 42px 20px;
-    }
-
+    nav a { margin: 0 12px; text-decoration: none; color: var(--text); font-weight: 600; }
+    nav a:hover, nav a.active { color: var(--blue); }
+    main { max-width: 1000px; margin: 0 auto; padding: 36px 20px; }
     section {
-      background: var(--white);
-      border: 1px solid var(--light-blue);
-      border-radius: 24px;
-      padding: 36px;
-      margin-bottom: 30px;
-      box-shadow: 0 10px 30px rgba(37, 99, 235, 0.08);
+      background: var(--white); border: 1px solid var(--light-blue);
+      border-radius: 18px; padding: 32px; margin-bottom: 28px;
+      box-shadow: 0 8px 24px rgba(37,99,235,0.08);
     }
-
-    .section-label {
-      display: inline-block;
-      color: var(--blue);
-      background: var(--soft-blue);
-      border: 1px solid var(--light-blue);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.85rem;
-      font-weight: 800;
-      margin-bottom: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+    h2 { color: var(--blue); font-size: 1.7rem; margin-bottom: 16px; }
+    h3 { color: var(--dark-blue); font-size: 1.1rem; margin: 18px 0 8px; }
+    p { color: var(--muted); font-size: 1rem; line-height: 1.8; margin-bottom: 14px; }
+    ul { margin: 10px 0 12px 24px; }
+    li { margin-bottom: 8px; line-height: 1.7; color: var(--muted); }
+    .tag {
+      background: #dbeafe; color: #1e3a8a; font-size: 0.75rem; font-weight: 700;
+      padding: 3px 10px; border-radius: 20px; letter-spacing: 1px;
+      text-transform: uppercase; display: inline-block; margin-bottom: 12px;
     }
-
-    h2 {
-      color: var(--dark-blue);
-      font-size: 2rem;
-      margin-bottom: 16px;
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th {
+      background: var(--dark-blue); color: white; padding: 12px 16px;
+      text-align: left; font-size: 0.95rem;
     }
-
-    h3 {
-      color: var(--dark-blue);
-      font-size: 1.25rem;
-      margin-bottom: 10px;
+    td { padding: 12px 16px; border-bottom: 1px solid var(--light-blue); color: var(--muted); font-size: 0.95rem; }
+    tr:nth-child(even) td { background: var(--soft-blue); }
+    .member-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-top: 20px; }
+    @media (max-width: 700px) { .member-grid { grid-template-columns: 1fr; } }
+    .member-card {
+      background: var(--soft-blue); border: 1px solid var(--light-blue);
+      border-radius: 14px; padding: 22px; text-align: center;
     }
-
-    p {
-      color: var(--muted);
-      font-size: 1rem;
-      margin-bottom: 16px;
+    .member-card .avatar {
+      width: 56px; height: 56px; background: var(--blue); color: white;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; font-weight: 700; margin: 0 auto 12px;
     }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 18px;
-      margin-top: 20px;
-    }
-
-    .card {
-      background: var(--soft-blue);
-      border: 1px solid var(--light-blue);
-      border-radius: 18px;
-      padding: 22px;
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.14);
-    }
-
-    .card-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: var(--blue);
-      color: white;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      margin-bottom: 14px;
-    }
-
-    strong {
-      color: var(--dark-blue);
-    }
-
-    ul {
-      margin: 14px 0 0 24px;
-    }
-
-    li {
-      margin-bottom: 10px;
-      color: var(--text);
-    }
-
-    .highlight-box {
-      background: linear-gradient(135deg, var(--soft-blue), #ffffff);
-      border-left: 5px solid var(--blue);
-      border-radius: 16px;
-      padding: 22px;
-      margin-top: 20px;
-    }
-
-    footer {
-      background: var(--navy);
-      color: white;
-      text-align: center;
-      padding: 28px 20px;
-      margin-top: 20px;
-    }
-
-    footer p {
-      color: #dbeafe;
-      margin: 0;
-    }
-
-    @media (max-width: 700px) {
-      header h1 {
-        font-size: 2.2rem;
-      }
-
-      section {
-        padding: 26px;
-      }
-    }
+    .member-card h3 { margin: 0 0 6px; color: var(--dark-blue); font-size: 1.05rem; }
+    .member-card p { margin: 0; font-size: 0.9rem; }
+    footer { text-align: center; padding: 26px; background: var(--dark-blue); color: white; }
+    footer p { color: white; margin: 0; }
   </style>
 </head>
-
 <body>
+
   <header>
-    <div class="hero-badge">FHIR • ETL • Team Contributions</div>
     <h1>Team Contributions</h1>
-    <p>Roles, responsibilities, and reflections from each group member.</p>
+    <p>Roles and individual contributions from each team member across the five coding tasks.</p>
   </header>
 
   <nav>
     <a href="index.html">Home Page</a>
     <a href="etl_pipeline.html">ETL Pipeline Documentation</a>
     <a href="insights.html">Insights</a>
-    <a href="team_contribution.html">Team Contributions</a>
+    <a href="team_contribution.html" class="active">Team Contributions</a>
     <a href="presentation.html">About / Presentation</a>
   </nav>
 
   <main>
-    <section>
-      <span class="section-label">Team Work</span>
-      <h2>Team Contribution</h2>
-
-      <p>
-        This project was completed as a team, with each member responsible for specific ETL coding tasks. We divided the work to focus on different parts of the pipeline while still making sure everything integrated into a complete system.
-      </p>
-    </section>
 
     <section>
-      <span class="section-label">Roles and Contributions</span>
-      <h2>Team Member Roles and Contributions</h2>
-
-      <div class="grid">
-        <div class="card">
-          <div class="card-icon">DA</div>
+      <span class="tag">Team</span>
+      <h2>Meet the Team</h2>
+      <div class="member-grid">
+        <div class="member-card">
+          <div class="avatar">DA</div>
           <h3>Damaris Adeniji</h3>
-          <p><strong>Role:</strong> Data Integration & Interoperability Lead</p>
-          <p><strong>Contributions:</strong> Implemented <strong>Coding Task 1 (Parent Term Transformation)</strong> and <strong>Task 5 (HL7 v2 Message Generation)</strong>. Retrieved patient and condition data from the OpenEMR FHIR API, performed SNOMED CT parent term mapping, created Patient and Condition resources, and generated HL7 v2 ADT messages.</p>
-          <p><strong>Reflections:</strong> I gained hands-on experience working with FHIR APIs and transforming healthcare data across systems. Building HL7 messages helped me understand interoperability between modern and legacy systems.</p>
+          <p>Tasks 1 &amp; 5 &mdash; Patient extraction, SNOMED parent concept, HL7 v2 message generation, ICD-10 mapping</p>
         </div>
-
-        <div class="card">
-          <div class="card-icon">MB</div>
+        <div class="member-card">
+          <div class="avatar">MB</div>
           <h3>Mihika Bhosekar</h3>
-          <p><strong>Role:</strong> Terminology & Transformation Specialist</p>
-          <p><strong>Contributions:</strong> Completed <strong>Coding Task 2 (Child Term Transformation)</strong>. Retrieved patient condition data, identified SNOMED CT concept IDs, mapped child terms, and created Condition resources in the target FHIR server.</p>
-          <p><strong>Reflections:</strong> This task helped me understand hierarchical medical terminologies like SNOMED CT and the importance of accurate clinical mapping.</p>
+          <p>Task 2 &mdash; SNOMED child concept lookup, child Condition creation on Primary Care FHIR server</p>
         </div>
-
-        <div class="card">
-          <div class="card-icon">RP</div>
+        <div class="member-card">
+          <div class="avatar">RP</div>
           <h3>Reshma Parchuri</h3>
-          <p><strong>Role:</strong> Clinical Data & Messaging Developer</p>
-          <p><strong>Contributions:</strong> Implemented <strong>Coding Task 4 (Procedure Resource Creation)</strong> and contributed to <strong>Task 5 (HL7 Message Generation)</strong>. Created Procedure resources and assisted in extracting data for HL7 message construction.</p>
-          <p><strong>Reflections:</strong> I learned how procedural data is structured in FHIR and how healthcare systems communicate using HL7 messaging.</p>
+          <p>Tasks 3 &amp; 4 &mdash; Blood Pressure Observation, Clavicle X-ray Procedure, website development</p>
         </div>
       </div>
     </section>
 
     <section>
-      <span class="section-label">Overall</span>
-      <h2>Overall</h2>
-
-      <p>As a team, we implemented key components of the ETL pipeline, including:</p>
-
-      <div class="highlight-box">
-        <ul>
-          <li>Extracting data from FHIR APIs</li>
-          <li>Transforming data using SNOMED CT concepts</li>
-          <li>Creating Patient, Condition, and Procedure resources</li>
-          <li>Generating HL7 v2 messages for interoperability</li>
-        </ul>
-      </div>
-
-      <p style="margin-top: 20px;">
-        Overall, the project demonstrated how healthcare data can be transformed and exchanged between systems, highlighting both modern standards (FHIR) and legacy formats (HL7).
-      </p>
+      <span class="tag">Contributions</span>
+      <h2>Contribution Details</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Description</th>
+            <th>Team Member</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Task 1</strong></td>
+            <td>Extract patient from OpenEMR, find SNOMED parent concept via Hermes ECL, create Patient and parent Condition on Primary Care server</td>
+            <td>Damaris Adeniji</td>
+          </tr>
+          <tr>
+            <td><strong>Task 2</strong></td>
+            <td>Find SNOMED child concept using Hermes ECL, create child Condition resource on Primary Care server</td>
+            <td>Mihika Bhosekar</td>
+          </tr>
+          <tr>
+            <td><strong>Task 3</strong></td>
+            <td>Retrieve all 17 observations from OpenEMR, identify Blood Pressure panel, post Observation with interpretation and body site</td>
+            <td>Reshma Parchuri</td>
+          </tr>
+          <tr>
+            <td><strong>Task 4</strong></td>
+            <td>Query OpenEMR for procedures, apply fallback Clavicle X-ray with dynamic timestamp, post Procedure to Primary Care server</td>
+            <td>Reshma Parchuri</td>
+          </tr>
+          <tr>
+            <td><strong>Task 5</strong></td>
+            <td>Automate ICD-10 mapping via Hermes refset, generate HL7 v2 ADT A01 message using hl7apy</td>
+            <td>Damaris Adeniji</td>
+          </tr>
+          <tr>
+            <td><strong>Website</strong></td>
+            <td>GitHub Pages HTML website, all documentation pages, project presentation</td>
+            <td>All Team Members</td>
+          </tr>
+        </tbody>
+      </table>
     </section>
+
+    <section>
+      <span class="tag">Individual Notes</span>
+      <h2>Individual Contributions</h2>
+
+      <h3>Damaris Adeniji</h3>
+      <ul>
+        <li>Led the overall project structure and coordinated the GitHub repository</li>
+        <li>Implemented Task 1: authentication, patient FHIR search, SNOMED parent lookup, FHIR resource creation</li>
+        <li>Implemented Task 5: automated ICD-10 mapping, hl7apy ADT message generation</li>
+        <li>Wrote the Task 1 output file format used by Tasks 2&ndash;5</li>
+        <li>Validated the pipeline end-to-end across all tasks</li>
+      </ul>
+
+      <h3>Mihika Bhosekar</h3>
+      <ul>
+        <li>Implemented Task 2: SNOMED child concept lookup using Hermes ECL</li>
+        <li>Built the Condition resource for the child concept with correct FHIR profile</li>
+        <li>Verified the child concept 1201005 (Benign essential hypertension) correctly maps under 59621000</li>
+        <li>Tested the resource against the dental informatics FHIR profile</li>
+      </ul>
+
+      <h3>Reshma Parchuri</h3>
+      <ul>
+        <li>Implemented Task 3: fetched all 17 observations, identified the BP panel, handled dataAbsentReason, posted Observation</li>
+        <li>Implemented Task 4: queried OpenEMR for procedures by patient and by encounter, created Clavicle X-ray fallback</li>
+        <li>Built all five pages of the GitHub Pages website including ETL pipeline documentation, insights, team contributions, and presentation</li>
+        <li>Reviewed code comments and documentation for all tasks</li>
+      </ul>
+    </section>
+
   </main>
 
   <footer>
-    <p>&copy; 2026 Health Informatics ETL Project | Spring 2026 Group 1 Final Project</p>
+    <p>B581 Health Information Standards &mdash; Indiana University Indianapolis &mdash; Spring 2026</p>
   </footer>
+
 </body>
 </html>
