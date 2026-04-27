@@ -445,23 +445,11 @@ performed_dt   = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+00:00")<
         <li>Build ADT A01 message using hl7apy with MSH, PID, PV1, DG1 segments</li>
         <li>Save to <code>task5/adt_message.txt</code></li>
       </ol>
-      <pre><code># Step 5: Automated ICD-10 mapping
-icd_code, icd_display = automate_icd_lookup(snomed_code)
-# snomed_code = 59621000 → refset 447562003 → ICD I10
-
-# Step 6: Build HL7 ADT A01 message
-msg = Message("ADT_A01")
-msg.msh.msh_3 = "OpenEMR"
-msg.msh.msh_4 = "IUHealth"
-msg.msh.msh_5 = "PrimaryCareEHR"
-msg.pid.pid_3 = patient["id"]
-msg.pid.pid_5 = f"{last}^{first}"
-msg.pid.pid_7 = birth          # extracted from patient["birthDate"]
-msg.pid.pid_8 = gender         # extracted from patient["gender"]
-msg.pid.pid_11 = f"{street}^{city}^{state}^{zip_code}"
-msg.pv1.pv1_2 = "O"           # outpatient
-msg.dg1.dg1_3 = f"{icd_code}^{icd_display}^ICD-10-CM"
-msg.dg1.dg1_4 = snomed_term   # preferred term from SNOMED</code></pre>
+      <img
+  src="images/task5_adt_message.png"
+  alt="HL7 ADT A01 message construction code"
+  style="max-width: 100%; height: auto;"
+/>
       <p>Generated HL7 v2 ADT A01 message:</p>
       <pre><code>MSH|^~\&|OpenEMR|IUHealth|PrimaryCareEHR|IUHealth|20260425201954||ADT^A01|MSG00001|P|2.5
 PID|1||9d0432ce-07ad-42c4-953b-e448fd17d685^^^OpenEMR^MR||Smith^Emma||20120430|F|||1023 Cartwright Viaduct^^Newton^Massachusetts^02468
