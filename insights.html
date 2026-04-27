@@ -130,14 +130,7 @@ child_id, child_term = find_child_concept("59621000")
       <p>Both lookups use the Hermes Terminology Server with ECL constraints, so no SNOMED codes are hardcoded — the pipeline works for any patient with any resolvable condition.</p>
       <p><strong>Challenge Faced:</strong> Not all conditions in OpenEMR have a SNOMED coding attached in the FHIR resource. We implemented logic that first checks the condition coding array, then falls back to searching Hermes by condition text constrained to the disorder hierarchy:</p>
         <img src="./assets/challenge_faced_insight_loca.png" alt="challenge Diagram">
-<pre><code>params = {
-    "s": condition_text,
-    "constraint": "<< 64572001",   # disorder hierarchy only
-    "maxHits": 1
-}
-response = requests.get(f"{HERMES_BASE_URL}/search", params=params, timeout=30)</code></pre>
-      <p><strong>Lesson Learned:</strong> Terminology servers like Hermes are critical for navigating medical code systems and enabling semantic interoperability when source data is incomplete.</p>
-    </section>
+</section>
 
     <section>
       <span class="tag">Key Insight 3</span>
