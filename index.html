@@ -224,86 +224,10 @@
 
   <main>
     <section id="architecture">
-    <span style="background:#dbeafe;color:#1e3a8a;font-size:0.78rem;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:1px;text-transform:uppercase;">System Design</span>
-    <h2 style="margin-top:14px;">System Architecture</h2>
-    <p>The system architecture diagram illustrates how healthcare data moves through the ETL workflow, beginning with source FHIR data, passing through transformation and terminology mapping, and ending in a target system or HL7 v2 message format.</p>
-
-    <div style="background:#eff6ff;border:1px solid #dbeafe;border-radius:14px;padding:60px 40px;margin-top:16px;">
-      <div style="display:grid;grid-template-columns:200px 1fr 200px;grid-template-rows:auto auto auto;gap:40px 60px;align-items:center;max-width:900px;margin:0 auto;">
-
-        <!-- Top Left: OpenEMR -->
-        <div style="background:#3730a3;color:white;padding:18px 24px;border-radius:10px;font-weight:600;font-size:0.9rem;text-align:center;grid-column:1;grid-row:1;">
-          OpenEMR EHIR Server
-          <div style="font-size:0.75rem;font-weight:400;margin-top:4px;">OAuth 2.0</div>
-        </div>
-
-        <!-- Top Center: GET arrow -->
-        <div style="grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;">
-          <div style="position:relative;width:100%;">
-            <div style="height:2px;background:#2563eb;width:100%;"></div>
-            <div style="position:absolute;right:0;top:-4px;width:0;height:0;border-left:8px solid #2563eb;border-top:5px solid transparent;border-bottom:5px solid transparent;"></div>
-            <div style="position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:0.75rem;font-weight:700;color:#1e3a8a;">GET</div>
-          </div>
-        </div>
-
-        <!-- Center: Python ETL Application -->
-        <div style="background:#1e40af;color:white;padding:24px 28px;border-radius:10px;font-weight:600;font-size:0.95rem;text-align:center;grid-column:2;grid-row:2;">
-          Local Desktop<br>Python ETL Application
-        </div>
-
-        <!-- Top Right: Primary Care EHR -->
-        <div style="background:#3730a3;color:white;padding:18px 24px;border-radius:10px;font-weight:600;font-size:0.9rem;text-align:center;grid-column:3;grid-row:1;">
-          Primary Care EHR<br>FHIRServer<br>
-          <div style="font-size:0.75rem;font-weight:400;margin-top:4px;">(Main Target)</div>
-        </div>
-
-        <!-- Left arrow from center to OpenEMR -->
-        <div style="grid-column:1;grid-row:2;display:flex;align-items:center;justify-content:flex-end;margin-right:-60px;">
-          <div style="position:relative;width:60px;">
-            <div style="height:2px;background:#2563eb;width:100%;"></div>
-            <div style="position:absolute;left:0;top:-4px;width:0;height:0;border-right:8px solid #2563eb;border-top:5px solid transparent;border-bottom:5px solid transparent;"></div>
-          </div>
-        </div>
-
-        <!-- Right arrow from center to Primary Care -->
-        <div style="grid-column:3;grid-row:2;display:flex;align-items:center;justify-content:flex-start;margin-left:-60px;">
-          <div style="position:relative;width:60px;">
-            <div style="height:2px;background:#2563eb;width:100%;"></div>
-            <div style="position:absolute;right:0;top:-4px;width:0;height:0;border-left:8px solid #2563eb;border-top:5px solid transparent;border-bottom:5px solid transparent;"></div>
-            <div style="position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:0.75rem;font-weight:700;color:#1e3a8a;white-space:nowrap;">POST</div>
-          </div>
-        </div>
-
-        <!-- Bottom Left: Hermes Terminology -->
-        <div style="background:#3730a3;color:white;padding:18px 24px;border-radius:10px;font-weight:600;font-size:0.9rem;text-align:center;grid-column:1;grid-row:3;">
-          Hermes Terminology<br>Server
-          <div style="font-size:0.75rem;font-weight:400;margin-top:4px;">(SNOMED CT)</div>
-        </div>
-
-        <!-- Bottom Center: GET arrow -->
-        <div style="grid-column:2;grid-row:3;display:flex;align-items:center;justify-content:center;">
-          <div style="position:relative;width:100%;">
-            <div style="height:2px;background:#2563eb;width:100%;"></div>
-            <div style="position:absolute;right:0;top:-4px;width:0;height:0;border-left:8px solid #2563eb;border-top:5px solid transparent;border-bottom:5px solid transparent;"></div>
-            <div style="position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:0.75rem;font-weight:700;color:#1e3a8a;">GET</div>
-          </div>
-        </div>
-
-        <!-- Bottom Right: HL7 v2 Output -->
-        <div style="background:#3730a3;color:white;padding:18px 24px;border-radius:10px;font-weight:600;font-size:0.9rem;text-align:center;grid-column:3;grid-row:3;">
-          HL7 v2 Ouput ADT<br>Message
-          <div style="font-size:0.75rem;font-weight:400;margin-top:4px;">(Output)</div>
-        </div>
-
-        <!-- Arrow from center to HL7 -->
-        <div style="grid-column:3;grid-row:2;grid-row-start:2;grid-row-end:4;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;margin-left:-60px;margin-top:20px;">
-          <div style="position:relative;height:80px;width:2px;">
-            <div style="width:2px;background:#2563eb;height:100%;"></div>
-            <div style="position:absolute;bottom:0;left:-4px;width:0;height:0;border-top:8px solid #2563eb;border-left:5px solid transparent;border-right:5px solid transparent;"></div>
-            <div style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:0.75rem;font-weight:700;color:#1e3a8a;white-space:nowrap;">HL7</div>
-
-        </div>
-      </div>
+      <span style="background:#dbeafe;color:#1e3a8a;font-size:0.78rem;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:1px;text-transform:uppercase;">System Design</span>
+      <h2 style="margin-top:14px;">System Architecture</h2>
+      <p>The system architecture diagram illustrates how healthcare data moves through the ETL workflow, beginning with source FHIR data, passing through transformation and terminology mapping, and ending in a target system or HL7 v2 message format.</p>
+      ![Project Architecture](./assets/system_architecture.png)
     </section>
 
     <section id="overview">
