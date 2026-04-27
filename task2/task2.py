@@ -1,4 +1,6 @@
+#task 2
 from typing import Dict, Any
+from datetime import date
 import requests
 import json
 from pathlib import Path
@@ -7,13 +9,35 @@ OPENEMR_BASE_URL = "https://in-info-web20.luddy.indianapolis.iu.edu/apis/default
 PRIMARY_CARE_BASE_URL = "http://159.203.105.138:8080/fhir"
 HERMES_BASE_URL = "http://159.203.121.13:8080/v1/snomed"
 
-US_CORE_CONDITION_PROFILE = "http://hl7.org/fhir/us/core/StructureDefinition/us-core-condition-problems-health-concerns"
+DENTAL_CONDITION_PROFILE = "https://dentalinformatics.online/B581/StructureDefinition/condition-profile"
+
+TASK1_OUTPUT_FILES = [
+    Path(__file__).resolve().parent.parent / "data" / "task1_parent_output.txt",
+    Path(__file__).resolve().parent.parent / "src" / "data" / "new_primary_care_patient_id.txt",
+]
 
 
 def load_token():
     token_path = Path(__file__).resolve().parent.parent / "src" / "data" / "access_token.json"
     with open(token_path) as f:
         return json.load(f)["access_token"]
+
+
+def load_task1_ids():
+    ids = {}
+    for output_file in TASK1_OUTPUT_FILES:
+        if not output_file.exists():
+            continue
+        with open(output_file) as f:
+            for line in f:
+                if "=" in line:
+                    key, value = line.strip().split("=", 1)
+                    ids[key] = value.strip().strip('"').strip("'")
+        if ids.get("openemr_patient_id") and ids.get("primary_patient_id"):
+            return ids["openemr_patient_id"], ids["primary_patient_id"]
+    raise FileNotFoundError(
+        "Task 1 patient IDs not found. Run task1/task1_parent.py first."
+    )
 
 def get_openemr_headers():
     return {
@@ -56,57 +80,41 @@ def find_condition_by_name(conditions_data, condition_name: str):
     return None
 
 
-def get_snomed_extended(base_url: str, concept_id: str):
-    url = f"{base_url}/concepts/{concept_id}/extended"
+def find_child_concept(concept_id: str) -> tuple:
+    # Find a child SNOMED concept using Hermes ECL (<! means immediate child)
+    url = f"{HERMES_BASE_URL}/search"
+    params = {"constraint": f"<! {concept_id}", "maxHits": 1}
     try:
-        response = requests.get(url, timeout=60)
-        try:
-            body = response.json()
-        except Exception:
-            body = response.text
-        return response.status_code, body
-    except requests.exceptions.RequestException as e:
-        return None, f"Hermes request failed: {e}"
-
-
-def find_child_concept(hermes_data: Dict[str, Any]) -> tuple:
-    if isinstance(hermes_data, str):
-        return None, None
-
-    if not isinstance(hermes_data, dict):
-        return None, None
-
-    candidates = []
-
-    for key in ["directChildren", "children", "concepts", "items", "results", "members"]:
-        value = hermes_data.get(key)
-        if isinstance(value, list):
-            candidates.extend(value)
-
-    for item in candidates:
-        if isinstance(item, dict):
-            child_id = item.get("conceptId") or item.get("id") or item.get("code")
-            child_term = item.get("preferredTerm") or item.get("term") or item.get("display") or item.get("fsn")
-            if child_id and child_term:
-                return child_id, child_term
-
-    parent_relationships = hermes_data.get("parentRelationships", [])
-    if isinstance(parent_relationships, list):
-        for relationship in parent_relationships:
-            if isinstance(relationship, dict) and relationship.get("typeId") == "116680003":
-                child_id = relationship.get("sourceId")
-                child_term = relationship.get("sourceTerm")
-                if child_id and child_term:
-                    return child_id, child_term
-
+        response = requests.get(url, params=params, timeout=30)
+        if response.status_code != 200:
+            return None, None
+        results = response.json()
+        if results:
+            child = results[0]
+            child_id = str(child.get("conceptId", ""))
+            child_term = child.get("preferredTerm") or child.get("term", "")
+            return child_id, child_term
+    except Exception as e:
+        print(f"Hermes child lookup failed: {e}")
     return None, None
 
 
-def build_target_condition(patient_id: str, condition_text: str) -> Dict[str, Any]:
+def build_target_condition(patient_id: str, condition_text: str, snomed_id: str = None, onset_dt: str = None) -> Dict[str, Any]:
+    if not onset_dt:
+        onset_dt = date.today().isoformat()
+    code_block: Dict[str, Any] = {"text": condition_text}
+    if snomed_id:
+        code_block["coding"] = [
+            {
+                "system": "http://snomed.info/sct",
+                "code": snomed_id,
+                "display": condition_text
+            }
+        ]
     return {
         "resourceType": "Condition",
         "meta": {
-            "profile": [US_CORE_CONDITION_PROFILE]
+            "profile": [DENTAL_CONDITION_PROFILE]
         },
         "clinicalStatus": {
             "coding": [
@@ -138,12 +146,33 @@ def build_target_condition(patient_id: str, condition_text: str) -> Dict[str, An
                 "text": "Problem List Item"
             }
         ],
-        "code": {
-            "text": condition_text
+        "severity": {
+            "coding": [
+                {
+                    "system": "http://snomed.info/sct",
+                    "code": "6736007",
+                    "display": "Moderate severity"
+                }
+            ],
+            "text": "Moderate"
         },
+        "code": code_block,
+        "Finding Site": [
+            {
+                "coding": [
+                    {
+                        "system": "http://snomed.info/sct",
+                        "code": "51840005",
+                        "display": "Systemic circulatory system structure"
+                    }
+                ],
+                "text": "Systemic circulatory system structure"
+            }
+        ],
         "subject": {
             "reference": f"Patient/{patient_id}"
-        }
+        },
+        "onsetDateTime": onset_dt
     }
 
 
@@ -165,8 +194,9 @@ if __name__ == "__main__":
     print("Finding a child term for a patient's condition concept")
     print()
 
-    # Step 1: Accessing patient from Task 1 - Emma Smith
-    patient_id = "9d0432ce-07ad-42c4-953b-e448fd17d685"
+    # Step 1: Load patient IDs from Task 1 output
+    openemr_patient_id_from_task1, primary_care_patient_id = load_task1_ids()
+    patient_id = openemr_patient_id_from_task1
 
     print(f"Step 1: Retrieving patient with ID: {patient_id}")
     patient_result = get_patient_by_id(OPENEMR_BASE_URL, patient_id)
@@ -210,8 +240,7 @@ if __name__ == "__main__":
     print(f"Condition text: {essential.get('code', {}).get('text', 'N/A')}")
     print()
 
-    # Step 4: Getting the full condition resource to extract SNOMED concept ID
-    print("Step 4: Retrieving full condition resource")
+    # Step 4: Get the full condition resource and extract the SNOMED concept ID
     one_condition_result = get_condition(OPENEMR_BASE_URL, essential["id"])
     print(f"Single condition retrieval status: {one_condition_result[0]}")
     print()
@@ -220,7 +249,7 @@ if __name__ == "__main__":
     if one_condition_result[0] == 200:
         one_condition = one_condition_result[1]
 
-        # Extracting SNOMED concept ID from coding
+        # Extract the SNOMED concept ID from the coding array
         for coding in one_condition.get("code", {}).get("coding", []):
             if coding.get("system") == "http://snomed.info/sct":
                 concept_id = coding.get("code")
@@ -229,80 +258,64 @@ if __name__ == "__main__":
                 break
 
     if not concept_id:
-        concept_id = "59621000"
-        print(f"Using fallback SNOMED Concept ID: {concept_id}")
+        # SNOMED code not on the condition in OpenEMR, search Hermes by condition text
+        condition_text = essential.get("code", {}).get("text", "Essential Hypertension")
+        search_url = f"{HERMES_BASE_URL}/search"
+        search_params = {"s": condition_text, "constraint": "<< 64572001", "maxHits": 1}
+        hermes_search = requests.get(search_url, params=search_params, timeout=30)
+        if hermes_search.status_code == 200 and hermes_search.json():
+            hit = hermes_search.json()[0]
+            concept_id = str(hit.get("conceptId", ""))
+            print(f"Hermes resolved '{condition_text}' -> SNOMED {concept_id} ({hit.get('preferredTerm', '')})")
+        else:
+            raise Exception(f"Could not resolve SNOMED concept for '{condition_text}' from Hermes")
 
     print()
 
-    # Step 5: Finding a child term using Hermes
-    print("Step 5: Querying Hermes for extended SNOMED information")
-    hermes_result = get_snomed_extended(HERMES_BASE_URL, concept_id)
-    print(f"Hermes query status: {hermes_result[0]}")
-
-    if hermes_result[0] != 200:
-        print("Failed to retrieve SNOMED information from Hermes. Exiting.")
-        exit(1)
-
-    hermes_data = hermes_result[1]
-    print(f"Parent concept: {hermes_data.get('preferredTerm', 'N/A')}")
-    print()
-
-    print("Step 6: Finding a child concept")
-    child_id, child_term = find_child_concept(hermes_data)
+    # Step 5: Find a child concept using Hermes ECL
+    print("Step 5: Querying Hermes for child SNOMED concept using ECL <! constraint")
+    child_id, child_term = find_child_concept(concept_id)
 
     if not child_id or not child_term:
-        print("No child concept found. Using a known child term as demonstration.")
-        child_id = "1201005"
-        child_term = "Benign essential hypertension"
+        raise Exception(f"No child concept found for SNOMED {concept_id} via Hermes ECL. Cannot continue.")
 
     print(f"Child Concept ID: {child_id}")
     print(f"Child Concept Term: {child_term}")
     print()
 
-    # Step 7: Getting the patient ID from Primary Care server
-    primary_care_patient_id = "REPLACE_WITH_PATIENT_ID_FROM_TASK1"
+    # Step 6: Primary Care patient ID already loaded in Step 1
+    print("Step 6: Using Primary Care patient ID from Task 1 output")
+    print(f"Using Primary Care Patient ID: {primary_care_patient_id}")
+    print()
 
     print("Step 7: Creating Condition on Primary Care EHR server")
-    print(f"Using Patient ID from Task 1: {primary_care_patient_id}")
+    target_condition = build_target_condition(primary_care_patient_id, child_term, snomed_id=child_id)
 
-    if primary_care_patient_id == "REPLACE_WITH_PATIENT_ID_FROM_TASK1":
-        print()
-        print("WARNING: Please update primary_care_patient_id with the actual patient ID")
-        print("         created in Task 1 before running this step.")
-        print()
-        print("To complete this task:")
-        print("1. Run Task 1 and note the created Patient ID")
-        print("2. Update the primary_care_patient_id variable in this script")
-        print("3. Re-run this script")
-        print()
-    else:
-        target_condition = build_target_condition(primary_care_patient_id, child_term)
+    print("Target Condition resource:")
+    print(json.dumps(target_condition, indent=2))
+    print()
 
-        print("Target Condition resource:")
-        print(json.dumps(target_condition, indent=2))
-        print()
+    # Create the condition
+    create_condition_result = create_condition(PRIMARY_CARE_BASE_URL, target_condition)
+    print(f"Create Condition status: {create_condition_result[0]}")
+    print("Create Condition response:")
+    print(json.dumps(create_condition_result[1], indent=2) if isinstance(create_condition_result[1], dict) else
+          create_condition_result[1])
+    print()
 
-        # Create the condition
-        create_condition_result = create_condition(PRIMARY_CARE_BASE_URL, target_condition)
-        print(f"Create Condition status: {create_condition_result[0]}")
-        print("Create Condition response:")
-        print(json.dumps(create_condition_result[1], indent=2) if isinstance(create_condition_result[1], dict) else
-              create_condition_result[1])
-        print()
+    if create_condition_result[0] == 201:
+        created_condition_id = None
+        if isinstance(create_condition_result[1], dict):
+            created_condition_id = create_condition_result[1].get("id")
 
-        if create_condition_result[0] == 201:
-            created_condition_id = None
-            if isinstance(create_condition_result[1], dict):
-                created_condition_id = create_condition_result[1].get("id")
-
-            if created_condition_id:
-                print(f"✓ Successfully created Condition with ID: {created_condition_id}")
-            else:
-                print("✓ Condition created successfully")
+        if created_condition_id:
+            print(f"Successfully created Condition with ID: {created_condition_id}")
         else:
-            print("✗ Failed to create Condition")
+            print("Condition created successfully")
+    else:
+        print("Failed to create Condition")
 
     print()
     print("TASK 2 - CHILD COMPLETED")
     print()
-    print(f"  {US_CORE_CONDITION_PROFILE}")
+    print(f"  {DENTAL_CONDITION_PROFILE}")
