@@ -1,0 +1,248 @@
+# presentation html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About / Presentation</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
+    :root {
+      --blue: #2563eb; --dark-blue: #1e3a8a; --soft-blue: #eff6ff;
+      --light-blue: #dbeafe; --text: #1f2937; --muted: #64748b; --white: #ffffff;
+    }
+    body { background: #f8fbff; color: var(--text); line-height: 1.6; }
+    header {
+      background: linear-gradient(135deg, var(--dark-blue), var(--blue));
+      color: var(--white); padding: 50px 20px 40px; text-align: center;
+    }
+    header h1 { font-size: 2.2rem; margin-bottom: 10px; }
+    header p { color: #e0ecff; font-size: 1rem; max-width: 700px; margin: 0 auto; }
+    nav {
+      background: var(--white); padding: 16px; text-align: center;
+      box-shadow: 0 2px 14px rgba(37,99,235,0.12); position: sticky; top: 0; z-index: 10;
+    }
+    nav a { margin: 0 12px; text-decoration: none; color: var(--text); font-weight: 600; }
+    nav a:hover, nav a.active { color: var(--blue); }
+    main { max-width: 1000px; margin: 0 auto; padding: 36px 20px; }
+    section {
+      background: var(--white); border: 1px solid var(--light-blue);
+      border-radius: 18px; padding: 32px; margin-bottom: 28px;
+      box-shadow: 0 8px 24px rgba(37,99,235,0.08);
+    }
+    h2 { color: var(--blue); font-size: 1.7rem; margin-bottom: 16px; }
+    h3 { color: var(--dark-blue); font-size: 1.1rem; margin: 18px 0 8px; }
+    p { color: var(--muted); font-size: 1rem; line-height: 1.8; margin-bottom: 14px; }
+    ul { margin: 10px 0 12px 24px; }
+    li { margin-bottom: 8px; line-height: 1.7; color: var(--muted); }
+    pre {
+      background: #1e293b; color: #e2e8f0; border-radius: 10px;
+      padding: 18px 20px; overflow-x: auto; margin: 14px 0; font-size: 0.88rem; line-height: 1.6;
+    }
+    .tag {
+      background: #dbeafe; color: #1e3a8a; font-size: 0.75rem; font-weight: 700;
+      padding: 3px 10px; border-radius: 20px; letter-spacing: 1px;
+      text-transform: uppercase; display: inline-block; margin-bottom: 12px;
+    }
+    .slide {
+      border-left: 4px solid var(--blue); background: var(--soft-blue);
+      border-radius: 0 12px 12px 0; padding: 20px; margin: 16px 0;
+    }
+    .slide h3 { margin: 0 0 8px; font-size: 1rem; color: var(--dark-blue); }
+    .slide p { margin: 0; font-size: 0.95rem; }
+    .step-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+    @media (max-width: 640px) { .step-grid { grid-template-columns: 1fr; } }
+    .step-card {
+      background: var(--soft-blue); border: 1px solid var(--light-blue);
+      border-radius: 12px; padding: 18px;
+    }
+    .step-card h3 { font-size: 0.95rem; color: var(--dark-blue); margin: 0 0 6px; }
+    .step-card p { color: var(--muted); font-size: 0.9rem; margin: 0; }
+    footer { text-align: center; padding: 26px; background: var(--dark-blue); color: white; }
+    footer p { color: white; margin: 0; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>About / Presentation</h1>
+    <p>B581 Health Information Standards Final Project &mdash; Spring 2026 &mdash; OpenEMR to Primary Care EHR with HL7 v2 Interoperability</p>
+  </header>
+
+  <nav>
+    <a href="index.html">Home Page</a>
+    <a href="etl_pipeline.html">ETL Pipeline Documentation</a>
+    <a href="insights.html">Insights</a>
+    <a href="team_contribution.html">Team Contributions</a>
+    <a href="presentation.html" class="active">About / Presentation</a>
+  </nav>
+
+  <main>
+
+    <section>
+      <span class="tag">Slide 1 &mdash; Team</span>
+      <h2>Healthcare Data Integration Using FHIR ETL Pipeline</h2>
+      <p>We are a collaborative three-member team working together to design and implement a complete ETL pipeline for healthcare interoperability. Our project demonstrates the movement of patient data from OpenEMR to a Primary Care EHR system while maintaining accuracy, structure, and clinical meaning.</p>
+      <div class="step-grid">
+        <div class="step-card">
+          <h3>Damaris Adeniji - Data Integration and Interoperability Lead</h3>
+          <p>Implemented Task 1 (Patient and Parent Condition) and Task 5 (HL7 v2 Message Generation). Retrieved patient and condition data from OpenEMR, performed SNOMED CT parent term mapping, created Patient and Condition resources, and generated the HL7 v2 ADT A01 message. Also built and maintains the GitHub Pages documentation site.</p>
+        </div>
+        <div class="step-card">
+          <h3>Mihika Bhosekar - Terminology and Transformation Specialist</h3>
+          <p>Implemented Task 2 (Child Term Transformation). Retrieved patient condition data from OpenEMR, identified SNOMED CT concept IDs, mapped child terms using Hermes ECL, and created Condition resources in the Primary Care FHIR server.</p>
+        </div>
+        <div class="step-card">
+          <h3>Reshma Parchuri - Clinical Data Developer</h3>
+          <p>Implemented Task 3 (Blood Pressure Observation) and Task 4 (Procedure Resource Creation). Fetched observations from OpenEMR, identified the Blood Pressure panel, and posted the Observation resource. Also queried OpenEMR for procedures and posted a Procedure resource to the Primary Care server.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <span class="tag">Slide 2 &mdash; FHIR &amp; ETL</span>
+      <h2>Introduction to FHIR and ETL</h2>
+      <p><strong>FHIR</strong> (Fast Healthcare Interoperability Resources) is a modern standard that uses REST APIs and JSON to exchange patient data between different healthcare systems. <strong>ETL</strong> (Extract, Transform, Load) is the process of moving data from one system to another while cleaning and reformatting it along the way.</p>
+      <pre><code>Step 1: EXTRACT
+   OpenEMR FHIR Server
+   Patient, Condition, Observation, Procedure
+          |
+          v
+Step 2: TRANSFORM
+   Hermes Terminology Server (SNOMED CT)
+   Navigate parent/child hierarchies + map to ICD-10-CM
+          |
+          v
+Step 3: LOAD
+   Primary Care FHIR Server
+   POST resources + generate HL7 v2 ADT message</code></pre>
+    </section>
+
+    <section>
+      <span class="tag">Introduction</span>
+      <h2>About This Project</h2>
+      <p>This project was completed as the final deliverable for B581 Health Information Standards at Indiana University Indianapolis, Spring 2026. The project goal was to design and implement a complete ETL pipeline that moves patient data between FHIR-compliant healthcare systems using Python.</p>
+      <p>The pipeline integrates multiple healthcare standards including FHIR R4, SNOMED CT, ICD-10-CM, and HL7 v2 to demonstrate interoperability in a real-world scenario.</p>
+      <ul>
+        <li><strong>Course:</strong> B581 Health Information Standards &mdash; Spring 2026</li>
+        <li><strong>Institution:</strong> Indiana University Indianapolis</li>
+        <li><strong>Team:</strong> Damaris Adeniji, Mihika Bhosekar, Reshma Parchuri</li>
+        <li><strong>Language:</strong> Python 3</li>
+        <li><strong>Standards:</strong> FHIR R4, SNOMED CT, ICD-10-CM, HL7 v2 (ADT A01)</li>
+      </ul>
+    </section>
+
+    <section>
+      <span class="tag">ETL Overview</span>
+      <h2>ETL Pipeline Overview</h2>
+      <p>The pipeline is organized into five coding tasks. Each task builds on the previous one, with IDs and concept codes saved to a shared output file so that subsequent tasks can reference the correct patient and SNOMED concepts.</p>
+      <div class="step-grid">
+        <div class="step-card">
+          <h3>Extract</h3>
+          <p>Patient, Condition, Observation, and Procedure resources are retrieved from OpenEMR using authenticated FHIR API calls with Bearer token auth.</p>
+        </div>
+        <div class="step-card">
+          <h3>Transform</h3>
+          <p>SNOMED CT concepts are looked up using Hermes ECL. Conditions are formatted as FHIR resources with dental informatics profile metadata.</p>
+        </div>
+        <div class="step-card">
+          <h3>Load</h3>
+          <p>Transformed resources are POSTed to the Primary Care FHIR server. A status code of 201 confirms successful creation.</p>
+        </div>
+        <div class="step-card">
+          <h3>Interoperability</h3>
+          <p>An HL7 v2 ADT A01 message is generated with ICD-10-CM codes mapped automatically from SNOMED via Hermes refsets.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <span class="tag">Slide 3 &mdash; Extraction</span>
+      <h2>Extraction &mdash; OpenEMR FHIR</h2>
+      <p>The first step in the pipeline is authentication and patient retrieval from OpenEMR. The OAuth2 access token is loaded from a local file (refreshed hourly). We use FHIR search parameters to locate the correct patient record.</p>
+      <div class="slide">
+        <h3>Patient Search</h3>
+        <p><code>GET /Patient?given=Emma&amp;family=Smith&amp;birthdate=2012-04-30&amp;gender=female</code></p>
+      </div>
+      <p>The patient UUID (<code>9d0432ce-07ad-42c4-953b-e448fd17d685</code>) is used in all subsequent FHIR resource queries. We then retrieve the patient's Conditions, Observations, and attempt to retrieve Procedures.</p>
+    </section>
+
+    <section>
+      <span class="tag">Slide 4 &mdash; Transformation</span>
+      <h2>Transformation &mdash; SNOMED CT and Hermes</h2>
+      <p>We used the Hermes Terminology Server to navigate the SNOMED CT hierarchy around the patient's primary diagnosis. This is done programmatically &mdash; no SNOMED codes are hardcoded in the final pipeline.</p>
+      <ul>
+        <li><strong>Source concept:</strong> Essential (primary) hypertension — SNOMED 59621000</li>
+        <li><strong>Parent (via ECL &gt;!):</strong> Hypertensive disorder — SNOMED 38341003 → used in Task 1</li>
+        <li><strong>Child (via ECL &lt;!):</strong> Benign essential hypertension — SNOMED 1201005 → used in Task 2</li>
+      </ul>
+      <p>The SNOMED preferred terms are embedded in FHIR Condition resources as the <code>code.coding.display</code> field.</p>
+    </section>
+
+    <section>
+      <span class="tag">Slide 5 &mdash; Loading</span>
+      <h2>Loading &mdash; Primary Care FHIR Server</h2>
+      <p>Each FHIR resource (Patient, Condition, Observation, Procedure) is POSTed to the Primary Care server. All resources include the dental informatics FHIR profile in <code>meta.profile</code> so they can be validated against the profile's constraints.</p>
+      <div class="slide">
+        <h3>Resources created on Primary Care FHIR server:</h3>
+        <p>
+          Patient (ID 1055) &mdash;
+          Parent Condition (Hypertensive disorder, 38341003) &mdash;
+          Child Condition (Benign essential hypertension, 1201005) &mdash;
+          Blood Pressure Observation (128/85 mmHg) &mdash;
+          Clavicle X-ray Procedure (SNOMED 168594001)
+        </p>
+      </div>
+      <div class="slide">
+        <h3>Validation (separate step):</h3>
+        <p>Resources from Tasks 1 and 2 are validated using <code>task1/Validate_resources.py</code> and <code>task2/validation.py</code>. Each script fetches the created resource from the Primary Care server by ID and calls <code>POST /&#123;resource&#125;/$validate</code> with the dental informatics profile URL set in <code>meta.profile</code>.</p>
+      </div>
+    </section>
+
+    <section>
+      <span class="tag">Slide 5 &mdash; Task Details</span>
+      <h2>Task Demonstrations</h2>
+      <h3>Task 3 — Blood Pressure Observation</h3>
+      <p>All 17 observations for Emma Smith were retrieved. The BP panel (LOINC 85354-9) was found, but both component values were returned with <code>dataAbsentReason</code> by the OpenEMR FHIR API. We confirmed the values (128/85) from the OpenEMR vitals screen and used them to post the complete observation with interpretation H (High).</p>
+
+      <h3>Task 4 — Procedure</h3>
+      <p>The pipeline queries OpenEMR for structured Procedure resources by patient and by each encounter ID. No structured procedures were found, so the code falls back to creating a Clavicle X-ray (SNOMED 168594001) with the current timestamp as the performed date and a note indicating it was a clavicle X-ray with no fractures or abnormalities detected.</p>
+    </section>
+
+    <section>
+      <span class="tag">Slide 6 &mdash; HL7 v2</span>
+      <h2>HL7 v2 Interoperability</h2>
+      <p>Task 5 demonstrates interoperability between FHIR R4 and the HL7 v2 messaging standard. We used the hl7apy Python library to build an ADT A01 admission message. The ICD-10 code was mapped automatically using Hermes, with no hardcoded values.</p>
+      <pre><code>MSH|^~\&|OpenEMR|IUHealth|PrimaryCareEHR|IUHealth|20260425201954||ADT^A01|MSG00001|P|2.5
+PID|1||9d0432ce-07ad-42c4-953b-e448fd17d685^^^OpenEMR^MR||Smith^Emma||20120430|F|||1023 Cartwright Viaduct^^Newton^Massachusetts^02468
+PV1|1|O
+DG1|1||I10^ICD-10 Term^ICD-10-CM|Essential hypertension|20260425|A</code></pre>
+      <ul>
+        <li><strong>MSH:</strong> Message header — identifies sending and receiving systems, timestamp, message type</li>
+        <li><strong>PID:</strong> Patient identification — name, DOB, gender, address, and MRN</li>
+        <li><strong>PV1:</strong> Patient visit — outpatient encounter class</li>
+        <li><strong>DG1:</strong> Diagnosis — ICD-10 code I10, display name, date, active status</li>
+      </ul>
+    </section>
+
+    <section>
+      <span class="tag">Reflection</span>
+      <h2>Key Takeaways</h2>
+      <ul>
+        <li>FHIR R4 provides a consistent resource model but real-world servers may have gaps in data availability (e.g., dataAbsentReason for vitals)</li>
+        <li>SNOMED CT combined with Hermes ECL enables dynamic, reusable clinical terminology navigation without hardcoded codes</li>
+        <li>Automated ICD-10 mapping through refsets eliminates the need to maintain manual code mappings</li>
+        <li>HL7 v2 remains relevant in modern healthcare pipelines for downstream legacy system communication</li>
+        <li>An ETL pipeline approach separates concerns cleanly: extraction is isolated from transformation and loading, making each step independently testable</li>
+        <li>Secure credential management (token files, never hardcoded secrets) is essential in healthcare API integrations</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>B581 Health Information Standards &mdash; Indiana University Indianapolis &mdash; Spring 2026</p>
+  </footer>
+
+</body>
+</html>
