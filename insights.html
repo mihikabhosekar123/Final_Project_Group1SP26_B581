@@ -107,18 +107,7 @@
       <span class="tag">Key Insight 1</span>
       <h2>FHIR Search Parameters Enable Efficient Data Retrieval</h2>
       <p>We used FHIR search parameters to filter and retrieve specific patient data from OpenEMR rather than pulling all patients and filtering in Python. This approach returned only the relevant record (Emma Smith) efficiently.</p>
-      <pre><code># Search with name, birthdate, and gender parameters
-status, bundle = search_patient(given="Emma", family="Smith",
-                                birthdate="2012-04-30", gender="female")
-
-# Conditions with sort and count parameters
-params = {
-    "patient": patient_id,
-    "_sort": "-_lastUpdated",   # newest first
-    "_count": "50"
-}
-response = requests.get(f"{OPENEMR_BASE_URL}/Condition", params=params,
-                        headers=openemr_headers(), timeout=30)</code></pre>
+      <img src="./assets/snomed_enables_clinical_data_loc.png" alt="enable Diagram">
       <p><strong>Lesson Learned:</strong> FHIR search parameters are essential for building scalable ETL pipelines. Sorting by <code>_lastUpdated</code> ensures we always get the most clinically relevant conditions first.</p>
     </section>
 
