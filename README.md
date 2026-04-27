@@ -10,7 +10,7 @@ End-to-end ETL pipeline that demonstrates healthcare data interoperability acros
 
 The full project documentation, presentation content, team contributions, and insights live on the GitHub Pages site generated from `docs/`:
 
-**[View the project website](https://pages.github.iu.edu/mbhoseka/Group1SP26_B581_Final_Project/)**
+**[View the project website](https://pages.github.iu.edu/mbhoseka/Final_Project_Group1SP26_B581/)**
 
 ---
 
