@@ -178,11 +178,7 @@ if systolic is None or diastolic is None:
     systolic, diastolic = 128, 85
     effective_dt = "2024-06-03T09:20:43+00:00"</code></pre>
 
-      <h3>Missing Address Fields</h3>
-      <p>OpenEMR sometimes returns empty strings instead of missing keys for address data. We handle both cases:</p>
-      <pre><code>"city": addr.get("city") or "Not Available",
-"state": addr.get("state") or "Not Available",
-"postalCode": addr.get("postalCode") or "Not Available"</code></pre>
+
 
       <h3>No Structured Procedure Resource</h3>
       <p>The pipeline searches for procedures both by patient ID and by each encounter ID. If nothing is found, it falls back gracefully to a Clavicle X-ray with a dynamic timestamp:</p>
