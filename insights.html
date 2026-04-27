@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Insights</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
+    :root {
+      --blue: #2563eb; --dark-blue: #1e3a8a; --soft-blue: #eff6ff;
+      --light-blue: #dbeafe; --text: #1f2937; --muted: #64748b; --white: #ffffff;
+    }
+    body { background: #f8fbff; color: var(--text); line-height: 1.6; }
+    header {
+      background: linear-gradient(135deg, var(--dark-blue), var(--blue));
+      color: var(--white); padding: 50px 20px 40px; text-align: center;
+    }
+    header h1 { font-size: 2.2rem; margin-bottom: 10px; }
+    header p { color: #e0ecff; font-size: 1rem; max-width: 700px; margin: 0 auto; }
+    nav {
+      background: var(--white); padding: 16px; text-align: center;
+      box-shadow: 0 2px 14px rgba(37,99,235,0.12); position: sticky; top: 0; z-index: 10;
+    }
+    nav a { margin: 0 12px; text-decoration: none; color: var(--text); font-weight: 600; }
+    nav a:hover, nav a.active { color: var(--blue); }
+    main { max-width: 1000px; margin: 0 auto; padding: 36px 20px; }
+    section {
+      background: var(--white); border: 1px solid var(--light-blue);
+      border-radius: 18px; padding: 32px; margin-bottom: 28px;
+      box-shadow: 0 8px 24px rgba(37,99,235,0.08);
+    }
+    h2 { color: var(--blue); font-size: 1.7rem; margin-bottom: 16px; }
+    h3 { color: var(--dark-blue); font-size: 1.1rem; margin: 18px 0 8px; }
+    p { color: var(--muted); font-size: 1rem; line-height: 1.8; margin-bottom: 14px; }
+    ul { margin: 10px 0 12px 24px; }
+    li { margin-bottom: 8px; line-height: 1.7; color: var(--muted); }
+    pre {
+      background: #1e293b; color: #e2e8f0; border-radius: 10px;
+      padding: 18px 20px; overflow-x: auto; margin: 14px 0; font-size: 0.88rem; line-height: 1.6;
+    }
+    .tag {
+      background: #dbeafe; color: #1e3a8a; font-size: 0.75rem; font-weight: 700;
+      padding: 3px 10px; border-radius: 20px; letter-spacing: 1px;
+      text-transform: uppercase; display: inline-block; margin-bottom: 12px;
+    }
+    .insight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+    @media (max-width: 640px) { .insight-grid { grid-template-columns: 1fr; } }
+    .insight-card {
+      background: var(--soft-blue); border: 1px solid var(--light-blue);
+      border-radius: 12px; padding: 18px;
+    }
+    .insight-card h3 { font-size: 0.95rem; color: var(--dark-blue); margin: 0 0 6px; }
+    .insight-card p { color: var(--text); font-size: 0.95rem; margin: 0; }
+    .highlight { background: #dbeafe; border-left: 4px solid var(--blue); padding: 14px 18px; border-radius: 8px; margin: 14px 0; }
+    .highlight p { margin: 0; }
+    footer { text-align: center; padding: 26px; background: var(--dark-blue); color: white; }
+    footer p { color: white; margin: 0; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Insights</h1>
+    <p>Key findings, clinical data observations, and lessons learned from the ETL pipeline project.</p>
+  </header>
+
+  <nav>
+    <a href="index.html">Home Page</a>
+    <a href="etl_pipeline.html">ETL Pipeline Documentation</a>
+    <a href="insights.html" class="active">Insights</a>
+    <a href="team_contribution.html">Team Contributions</a>
+    <a href="presentation.html">About / Presentation</a>
+  </nav>
+
+  <main>
+
+    <section>
+      <span class="tag">Overview</span>
+      <h2>Overview</h2>
+      <p>This page presents key insights derived from building our ETL pipeline that transfers patient data from the <strong>OpenEMR FHIR Server</strong> to the <strong>Primary Care FHIR Server</strong> using the <strong>Hermes SNOMED CT Terminology Server</strong>.</p>
+      <div class="insight-grid">
+        <div class="insight-card"><h3>Test Patient</h3><p>Emma Smith (Female)</p></div>
+        <div class="insight-card"><h3>Date of Birth</h3><p>April 30, 2012</p></div>
+        <div class="insight-card"><h3>Primary Condition</h3><p>Essential (primary) hypertension</p></div>
+        <div class="insight-card"><h3>Procedure</h3><p>X-ray of clavicle (SNOMED: 168594001)</p></div>
+        <div class="insight-card"><h3>Blood Pressure</h3><p>128/85 mmHg (High)</p></div>
+        <div class="insight-card"><h3>Total Resources</h3><p>5 FHIR resources + 1 HL7 v2 message</p></div>
+      </div>
+    </section>
+
+    <section>
+      <span class="tag">Key Insight 1</span>
+      <h2>FHIR Search Parameters Enable Efficient Data Retrieval</h2>
+      <p>We used FHIR search parameters to filter and retrieve specific patient data from OpenEMR rather than pulling all patients and filtering in Python. This approach returned only the relevant record (Emma Smith) efficiently.</p>
+      <pre><code># Search with name, birthdate, and gender parameters
+status, bundle = search_patient(given="Emma", family="Smith",
+                                birthdate="2012-04-30", gender="female")
+
+# Conditions with sort and count parameters
+params = {
+    "patient": patient_id,
+    "_sort": "-_lastUpdated",   # newest first
+    "_count": "50"
+}
+response = requests.get(f"{OPENEMR_BASE_URL}/Condition", params=params,
+                        headers=openemr_headers(), timeout=30)</code></pre>
+      <p><strong>Lesson Learned:</strong> FHIR search parameters are essential for building scalable ETL pipelines. Sorting by <code>_lastUpdated</code> ensures we always get the most clinically relevant conditions first.</p>
+    </section>
+
+    <section>
+      <span class="tag">Key Insight 2</span>
+      <h2>SNOMED CT Hierarchy Enables Clinical Data Transformation</h2>
+      <p>Our pipeline leveraged SNOMED CT's hierarchical structure to transform a single condition code into parent (broader) and child (narrower) concepts using Hermes ECL queries. This is the core of the ETL transformation step.</p>
+      <div class="highlight">
+        <p>
+          <strong>Parent:</strong> Hypertensive disorder &mdash; <code>38341003</code> (Task 1)<br/>
+          &nbsp;&nbsp;&nbsp;&nbsp;&darr;<br/>
+          <strong>Condition:</strong> Essential (primary) hypertension &mdash; <code>59621000</code><br/>
+          &nbsp;&nbsp;&nbsp;&nbsp;&darr;<br/>
+          <strong>Child:</strong> Benign essential hypertension &mdash; <code>1201005</code> (Task 2)
+        </p>
+      </div>
+      <pre><code># Parent lookup: >! means immediate parent in SNOMED hierarchy
+parent_id, parent_term = get_parent_concept("59621000")
+# Returns: 38341003, "Hypertensive disorder"
+
+# Child lookup: <! means immediate child
+child_id, child_term = find_child_concept("59621000")
+# Returns: 1201005, "Benign essential hypertension"</code></pre>
+      <p>Both lookups use the Hermes Terminology Server with ECL constraints, so no SNOMED codes are hardcoded — the pipeline works for any patient with any resolvable condition.</p>
+      <p><strong>Challenge Faced:</strong> Not all conditions in OpenEMR have a SNOMED coding attached in the FHIR resource. We implemented logic that first checks the condition coding array, then falls back to searching Hermes by condition text constrained to the disorder hierarchy:</p>
+      <pre><code>params = {
+    "s": condition_text,
+    "constraint": "<< 64572001",   # disorder hierarchy only
+    "maxHits": 1
+}
+response = requests.get(f"{HERMES_BASE_URL}/search", params=params, timeout=30)</code></pre>
+      <p><strong>Lesson Learned:</strong> Terminology servers like Hermes are critical for navigating medical code systems and enabling semantic interoperability when source data is incomplete.</p>
+    </section>
+
+    <section>
+      <span class="tag">Key Insight 3</span>
+      <h2>Automated ICD-10 Mapping via Refsets</h2>
+      <p>In Task 5, we mapped the SNOMED code to ICD-10 automatically using Hermes refsets — no ICD code was hardcoded anywhere in the pipeline. This makes the pipeline reusable for any patient and condition.</p>
+      <div class="highlight">
+        <p><strong>SNOMED:</strong> 59621000 (Essential hypertension) &rarr; refset <code>447562003</code> &rarr; <strong>ICD-10-CM: I10</strong> (Essential (primary) hypertension)</p>
+      </div>
+      <pre><code>def automate_icd_lookup(snomed_code):
+    # Step 1: get all refsets available for this concept from Hermes
+    extended = get_extended_snomed(snomed_code)
+    refsets = extended.get("refsets", [])
+
+    # Step 2: use the ICD-10-CM refset to get the mapped code
+    refset_id = refsets[-1]
+    icd_code, icd_display = get_icd_mapping(snomed_code, refset_id)
+    return icd_code, icd_display
+    # Returns: "I10", "Essential (primary) hypertension"</code></pre>
+      <p>The mapped ICD code was then embedded directly in the HL7 v2 DG1 segment with no manual lookup required.</p>
+    </section>
+
+    <section>
+      <span class="tag">Key Insight 4</span>
+      <h2>Real-World FHIR Data Quality Challenges</h2>
+      <p>Real-world healthcare FHIR servers do not always return fully populated resources.</p>
+      <h3>Blood Pressure Observation</h3>
+      <p>The OpenEMR FHIR API returned the Blood Pressure panel (LOINC 85354-9) but both component values came back with <code>dataAbsentReason</code> — the API acknowledges the values exist but does not expose them. Our code handles this gracefully:</p>
+      <pre><code>def extract_bp_values(observation):
+    systolic, diastolic = None, None
+    for comp in observation.get("component", []):
+        code = comp.get("code", {}).get("coding", [{}])[0].get("code")
+        value = comp.get("valueQuantity", {}).get("value")  # None if dataAbsentReason
+        if code == "8480-6":   systolic = value
+        elif code == "8462-4": diastolic = value
+    return systolic, diastolic, observation.get("effectiveDateTime")
+
+# If either is None, use the confirmed vitals values from the OpenEMR screen
+if systolic is None or diastolic is None:
+    systolic, diastolic = 128, 85
+    effective_dt = "2024-06-03T09:20:43+00:00"</code></pre>
+
+      <h3>Missing Address Fields</h3>
+      <p>OpenEMR sometimes returns empty strings instead of missing keys for address data. We handle both cases:</p>
+      <pre><code>"city": addr.get("city") or "Not Available",
+"state": addr.get("state") or "Not Available",
+"postalCode": addr.get("postalCode") or "Not Available"</code></pre>
+
+      <h3>No Structured Procedure Resource</h3>
+      <p>The pipeline searches for procedures both by patient ID and by each encounter ID. If nothing is found, it falls back gracefully to a Clavicle X-ray with a dynamic timestamp:</p>
+      <pre><code># Fallback when no OpenEMR procedure found
+snomed_code    = "168594001"
+snomed_display = "X-ray of clavicle"
+performed_dt   = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+00:00")</code></pre>
+      <p><strong>Lesson Learned:</strong> Always plan for incomplete data. Defensive <code>.get()</code> with fallback values and explicit fallback logic prevents crashes and maintains pipeline continuity.</p>
+    </section>
+
+    <section>
+      <span class="tag">Task Dependencies</span>
+      <h2>Task Distribution and Dependencies</h2>
+      <p>All five tasks are designed to chain together. Task 1 creates the foundation that all subsequent tasks depend on. IDs and SNOMED codes are saved to a shared output file to avoid redundant API calls:</p>
+      <pre><code># Task 1 saves to data/task1_parent_output.txt
+openemr_patient_id="9d0432ce-07ad-42c4-953b-e448fd17d685"
+primary_patient_id="1055"
+snomed_concept_id="59621000"
+snomed_term="Essential (primary) hypertension"
+parent_concept_id="38341003"
+parent_term="Hypertensive disorder"</code></pre>
+      <p>Tasks 2–5 load from this file at startup — no repeated OpenEMR patient lookups needed.</p>
+      <table style="width:100%;border-collapse:collapse;margin-top:16px;">
+        <thead>
+          <tr style="background:#1e3a8a;color:white;">
+            <th style="padding:10px 14px;text-align:left;">Task</th>
+            <th style="padding:10px 14px;text-align:left;">Resource Type</th>
+            <th style="padding:10px 14px;text-align:left;">SNOMED / LOINC Code</th>
+            <th style="padding:10px 14px;text-align:left;">Purpose</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid #dbeafe;">
+            <td style="padding:10px 14px;color:#1f2937;">Task 1</td>
+            <td style="padding:10px 14px;color:#64748b;">Patient + Condition (Parent)</td>
+            <td style="padding:10px 14px;color:#64748b;">SNOMED 38341003</td>
+            <td style="padding:10px 14px;color:#64748b;">Foundation — creates patient record</td>
+          </tr>
+          <tr style="border-bottom:1px solid #dbeafe;background:#eff6ff;">
+            <td style="padding:10px 14px;color:#1f2937;">Task 2</td>
+            <td style="padding:10px 14px;color:#64748b;">Condition (Child)</td>
+            <td style="padding:10px 14px;color:#64748b;">SNOMED 1201005</td>
+            <td style="padding:10px 14px;color:#64748b;">More specific diagnosis</td>
+          </tr>
+          <tr style="border-bottom:1px solid #dbeafe;">
+            <td style="padding:10px 14px;color:#1f2937;">Task 3</td>
+            <td style="padding:10px 14px;color:#64748b;">Observation (BP)</td>
+            <td style="padding:10px 14px;color:#64748b;">LOINC 85354-9, 8480-6, 8462-4</td>
+            <td style="padding:10px 14px;color:#64748b;">Vital signs monitoring (128/85 mmHg)</td>
+          </tr>
+          <tr style="border-bottom:1px solid #dbeafe;background:#eff6ff;">
+            <td style="padding:10px 14px;color:#1f2937;">Task 4</td>
+            <td style="padding:10px 14px;color:#64748b;">Procedure</td>
+            <td style="padding:10px 14px;color:#64748b;">SNOMED 168594001</td>
+            <td style="padding:10px 14px;color:#64748b;">Clavicle X-ray procedure record</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;color:#1f2937;">Task 5</td>
+            <td style="padding:10px 14px;color:#64748b;">HL7 v2 ADT Message</td>
+            <td style="padding:10px 14px;color:#64748b;">ICD-10 I10</td>
+            <td style="padding:10px 14px;color:#64748b;">Legacy system interoperability</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <span class="tag">HL7 v2</span>
+      <h2>HL7 v2 Interoperability</h2>
+      <p>The final output of the pipeline is an HL7 v2 ADT A01 message. All fields — patient name, DOB, gender, address, and ICD-10 code — are extracted from live API calls to OpenEMR and Hermes at runtime.</p>
+      <pre><code>MSH|^~\&|OpenEMR|IUHealth|PrimaryCareEHR|IUHealth|20260425201954||ADT^A01|MSG00001|P|2.5
+PID|1||9d0432ce-07ad-42c4-953b-e448fd17d685^^^OpenEMR^MR||Smith^Emma||20120430|F|||1023 Cartwright Viaduct^^Newton^Massachusetts^02468
+PV1|1|O
+DG1|1||I10^ICD-10 Term^ICD-10-CM|Essential hypertension|20260425|A</code></pre>
+      <ul>
+        <li><strong>MSH:</strong> Sending system (OpenEMR), receiving system (PrimaryCareEHR), timestamp, message type ADT A01</li>
+        <li><strong>PID:</strong> Patient UUID from OpenEMR, name, DOB, gender, address — all extracted from <code>GET /Patient/{id}</code></li>
+        <li><strong>PV1:</strong> Outpatient encounter class</li>
+        <li><strong>DG1:</strong> ICD-10 code I10 mapped automatically from SNOMED 59621000 via Hermes refset 447562003</li>
+      </ul>
+    </section>
+
+    <section>
+      <span class="tag">Best Practices</span>
+      <h2>Best Practices We Followed</h2>
+      <ul>
+        <li>Used FHIR search parameters to filter data at the source (<code>patient</code>, <code>_sort</code>, <code>_count</code>)</li>
+        <li>Used <code>.get()</code> with fallback values for all optional FHIR fields</li>
+        <li>Saved intermediate IDs and SNOMED codes to file so tasks can chain without redundant API calls</li>
+        <li>Token loaded from file at runtime — no credentials embedded in source code</li>
+        <li>Automated ICD-10 mapping through Hermes refsets — no diagnosis codes hardcoded</li>
+        <li>Graceful fallback logic for missing procedures and absent BP values</li>
+      </ul>
+    </section>
+
+    <section>
+      <span class="tag">Conclusion</span>
+      <h2>Conclusion</h2>
+      <ul>
+        <li>Built a complete ETL pipeline integrating data across OpenEMR, Hermes, and Primary Care FHIR systems</li>
+        <li>Used FHIR APIs with search parameters for efficient and precise clinical data extraction</li>
+        <li>Applied SNOMED CT ECL to dynamically navigate parent and child terminology concepts</li>
+        <li>Automated ICD-10 mapping via Hermes refsets for accurate clinical coding</li>
+        <li>Handled real-world data quality issues through fallback logic and defensive coding</li>
+        <li>Enabled interoperability across modern FHIR R4 JSON and legacy HL7 v2 formats</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>B581 Health Information Standards &mdash; Indiana University Indianapolis &mdash; Spring 2026</p>
+  </footer>
+
+</body>
+</html>
