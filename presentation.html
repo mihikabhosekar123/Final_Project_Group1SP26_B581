@@ -202,9 +202,9 @@
       <h2>Transformation &mdash; SNOMED CT and Hermes</h2>
       <p>We used the Hermes Terminology Server to navigate the SNOMED CT hierarchy around the patient's primary diagnosis. This is done programmatically &mdash; no SNOMED codes are hardcoded in the final pipeline.</p>
       <ul>
-        <li><strong>Source concept:</strong> Essential (primary) hypertension — SNOMED 59621000</li>
-        <li><strong>Parent (via ECL &gt;!):</strong> Hypertensive disorder — SNOMED 38341003 → used in Task 1</li>
-        <li><strong>Child (via ECL &lt;!):</strong> Benign essential hypertension — SNOMED 1201005 → used in Task 2</li>
+        <li><strong>Source concept:</strong> Essential (primary) hypertension: SNOMED 59621000</li>
+        <li><strong>Parent (via ECL &gt;!):</strong> Hypertensive disorder: SNOMED 38341003 → used in Task 1</li>
+        <li><strong>Child (via ECL &lt;!):</strong> Benign essential hypertension: SNOMED 1201005 → used in Task 2</li>
       </ul>
       <p>The SNOMED preferred terms are embedded in FHIR Condition resources as the <code>code.coding.display</code> field.</p>
     </section>
@@ -220,10 +220,10 @@
 
     <div class="resource-list">
       <span>Patient ID: 1055</span>
-      <span>Parent Condition: Hypertensive disorder — SNOMED 38341003</span>
-      <span>Child Condition: Benign essential hypertension — SNOMED 1201005</span>
+      <span>Parent Condition: Hypertensive disorder: SNOMED 38341003</span>
+      <span>Child Condition: Benign essential hypertension: SNOMED 1201005</span>
       <span>Blood Pressure Observation: 128/85 mmHg</span>
-      <span>Procedure: Endoscopy — SNOMED 423827005</span>
+      <span>Procedure: Endoscopy: SNOMED 423827005</span>
     </div>
   </div>
 
@@ -248,10 +248,10 @@
     <section>
       <span class="tag">Slide 5 &mdash; Task Details</span>
       <h2>Task Demonstrations</h2>
-      <h3>Task 3 — Blood Pressure Observation</h3>
+      <h3>Task 3: Blood Pressure Observation</h3>
       <p>All 17 observations for Emma Smith were retrieved. The BP panel (LOINC 85354-9) was found, but both component values were returned with <code>dataAbsentReason</code> by the OpenEMR FHIR API. We confirmed the values (128/85) from the OpenEMR vitals screen and used them to post the complete observation with interpretation H (High).</p>
 
-      <h3>Task 4 — Procedure</h3>
+      <h3>Task 4: Procedure</h3>
       <p>The pipeline queries OpenEMR for structured Procedure resources by patient and by each encounter ID. No structured procedures were found, so the code falls back to creating Endoscopy (SNOMED 423827005) with the current timestamp as the performed date and a note indicating it was a endoscopy with no fractures or abnormalities detected.</p>
     </section>
 
@@ -262,10 +262,10 @@
       <img src="./assets/etl_ADT.png">
 
       <ul>
-        <li><strong>MSH:</strong> Message header — identifies sending and receiving systems, timestamp, message type</li>
-        <li><strong>PID:</strong> Patient identification — name, DOB, gender, address, and MRN</li>
-        <li><strong>PV1:</strong> Patient visit — outpatient encounter class</li>
-        <li><strong>DG1:</strong> Diagnosis — ICD-10 code I10, display name, date, active status</li>
+        <li><strong>MSH:</strong> Message header: identifies sending and receiving systems, timestamp, message type</li>
+        <li><strong>PID:</strong> Patient identification: name, DOB, gender, address, and MRN</li>
+        <li><strong>PV1:</strong> Patient visit: outpatient encounter class</li>
+        <li><strong>DG1:</strong> Diagnosis: ICD-10 code I10, display name, date, active status</li>
       </ul>
     </section>
 

@@ -210,7 +210,7 @@ pre code {
   </div>
 </div>
 
-      <p>Both lookups use the Hermes Terminology Server with ECL constraints, so no SNOMED codes are hardcoded — the pipeline works for any patient with any resolvable condition.</p>
+      <p>Both lookups use the Hermes Terminology Server with ECL constraints, so no SNOMED codes are hardcoded, the pipeline works for any patient with any resolvable condition.</p>
       <p><strong>Challenge Faced:</strong> Not all conditions in OpenEMR have a SNOMED coding attached in the FHIR resource. We implemented logic that first checks the condition coding array, then falls back to searching Hermes by condition text constrained to the disorder hierarchy:</p>
         <img src="./assets/challenge_faced_insight_loca.png" alt="challenge Diagram">
 </section>
@@ -218,7 +218,7 @@ pre code {
     <section>
       <span class="tag">Key Insight 3</span>
       <h2>Automated ICD-10 Mapping via Refsets</h2>
-      <p>In Task 5, we mapped the SNOMED code to ICD-10 automatically using Hermes refsets — no ICD code was hardcoded anywhere in the pipeline. This makes the pipeline reusable for any patient and condition.</p>
+      <p>In Task 5, we mapped the SNOMED code to ICD-10 automatically using Hermes refsets, no ICD code was hardcoded anywhere in the pipeline. This makes the pipeline reusable for any patient and condition.</p>
       <div class="highlight">
         <p><strong>SNOMED:</strong> 59621000 (Essential hypertension) &rarr; refset <code>447562003</code> &rarr; <strong>ICD-10-CM: I10</strong> (Essential (primary) hypertension)</p>
       </div>
@@ -233,7 +233,7 @@ pre code {
       <h2>Real-World FHIR Data Quality Challenges</h2>
       <p>Real-world healthcare FHIR servers do not always return fully populated resources.</p>
       <h3>Blood Pressure Observation</h3>
-      <p>The OpenEMR FHIR API returned the Blood Pressure panel (LOINC 85354-9) but both component values came back with <code>dataAbsentReason</code> — the API acknowledges the values exist but does not expose them. Our code handles this gracefully:</p>
+      <p>The OpenEMR FHIR API returned the Blood Pressure panel (LOINC 85354-9) but both component values came back with <code>dataAbsentReason</code> , the API acknowledges the values exist but does not expose them. Our code handles this gracefully:</p>
       <img src="./assets/task3_observation.png" alt="obs Diagram">
 
       <h3>No Structured Procedure Resource</h3>
@@ -267,7 +267,7 @@ pre code {
          <p class="figure-caption">
     <strong>Figure 3:</strong> Tasks 2–5 load previously saved data at startup, eliminating the need for repeated OpenEMR patient lookups and improving overall pipeline efficiency.
   </p>
-      <p>Tasks 2–5 load from this file at startup — no repeated OpenEMR patient lookups needed.</p>
+      <p>Tasks 2–5 load from this file at startup, no repeated OpenEMR patient lookups needed.</p>
       <table style="width:100%;border-collapse:collapse;margin-top:16px;">
         <thead>
           <tr style="background:#1e3a8a;color:white;">
@@ -282,7 +282,7 @@ pre code {
             <td style="padding:10px 14px;color:#1f2937;">Task 1</td>
             <td style="padding:10px 14px;color:#64748b;">Patient + Condition (Parent)</td>
             <td style="padding:10px 14px;color:#64748b;">SNOMED 38341003</td>
-            <td style="padding:10px 14px;color:#64748b;">Foundation — creates patient record</td>
+            <td style="padding:10px 14px;color:#64748b;">Foundation: creates patient record</td>
           </tr>
           <tr style="border-bottom:1px solid #dbeafe;background:#eff6ff;">
             <td style="padding:10px 14px;color:#1f2937;">Task 2</td>
@@ -315,11 +315,11 @@ pre code {
     <section>
       <span class="tag">HL7 v2</span>
       <h2>HL7 v2 Interoperability</h2>
-      <p>The final output of the pipeline is an HL7 v2 ADT A01 message. All fields — patient name, DOB, gender, address, and ICD-10 code — are extracted from live API calls to OpenEMR and Hermes at runtime.</p>
+      <p>The final output of the pipeline is an HL7 v2 ADT A01 message. All fields: patient name, DOB, gender, address, and ICD-10 code, are extracted from live API calls to OpenEMR and Hermes at runtime.</p>
       <img src="./assets/etl_ADT.png">
       <ul>
         <li><strong>MSH:</strong> Sending system (OpenEMR), receiving system (PrimaryCareEHR), timestamp, message type ADT A01</li>
-        <li><strong>PID:</strong> Patient UUID from OpenEMR, name, DOB, gender, address — all extracted from <code>GET /Patient/{id}</code></li>
+        <li><strong>PID:</strong> Patient UUID from OpenEMR, name, DOB, gender, address, all extracted from <code>GET /Patient/{id}</code></li>
         <li><strong>PV1:</strong> Outpatient encounter class</li>
         <li><strong>DG1:</strong> ICD-10 code I10 mapped automatically from SNOMED 59621000 via Hermes refset 447562003</li>
       </ul>
@@ -332,8 +332,8 @@ pre code {
         <li>Used FHIR search parameters to filter data at the source (<code>patient</code>, <code>_sort</code>, <code>_count</code>)</li>
         <li>Used <code>.get()</code> with fallback values for all optional FHIR fields</li>
         <li>Saved intermediate IDs and SNOMED codes to file so tasks can chain without redundant API calls</li>
-        <li>Token loaded from file at runtime — no credentials embedded in source code</li>
-        <li>Automated ICD-10 mapping through Hermes refsets — no diagnosis codes hardcoded</li>
+        <li>Token loaded from file at runtime, no credentials embedded in source code</li>
+        <li>Automated ICD-10 mapping through Hermes refsets, no diagnosis codes hardcoded</li>
         <li>Graceful fallback logic for missing procedures and absent BP values</li>
       </ul>
     </section>
