@@ -181,7 +181,6 @@ Example call:
       <p>If the OpenEMR condition has no SNOMED coding attached, we search Hermes by the condition text, constrained to the disorder hierarchy (<code>&lt;&lt; 64572001</code>):</p>
         <img src="./assets/snomed_searcht1&t2.png" alt="searching term">
 
-
       <h3>SNOMED &rarr; ICD-10 Mapping (Task 5)</h3>
       <p>ICD-10 mapping is fully automated via Hermes refsets — no ICD code is hardcoded. We first fetch the available refsets for the concept, then use one to map to ICD-10:</p>
       <pre><code>def automate_icd_lookup(snomed_code):
@@ -202,30 +201,7 @@ Example call:
 
       <h3>Patient Resource Transformation (Task 1)</h3>
       <p>We transform the OpenEMR Patient resource to match the Primary Care dental informatics patient profile. Address fields use a fallback to handle empty strings returned by OpenEMR:</p>
-      <pre><code>def build_primary_patient(source_patient):
-    cleaned_addresses = []
-    for addr in source_patient.get("address", []):
-        cleaned_addresses.append({
-            "use": addr.get("use", "home"),
-            "line": addr.get("line") or ["Not Available"],
-            "city": addr.get("city") or "Not Available",
-            "state": addr.get("state") or "Not Available",
-            "postalCode": addr.get("postalCode") or "Not Available"
-        })
-    return {
-        "resourceType": "Patient",
-        "meta": {
-            "profile": [
-                "https://dentalinformatics.online/B581/StructureDefinition/patient-profile"
-            ]
-        },
-        "active": True,
-        "name": source_patient.get("name", []),
-        "gender": source_patient.get("gender"),
-        "birthDate": source_patient.get("birthDate"),
-        "telecom": source_patient.get("telecom", []),
-        "address": cleaned_addresses
-    }</code></pre>
+      <img src="./assets/patient_resource_transformation.png" alt="searching term">
     </section>
 
     <section>
