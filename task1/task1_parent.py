@@ -1,3 +1,4 @@
+# Task 1  Code
 from typing import Dict, Any
 from pathlib import Path
 from datetime import date
@@ -18,7 +19,7 @@ PATIENT_ID_FILE = Path(__file__).resolve().parent.parent / "src" / "data" / "new
 
 
 def load_openemr_patient_id():
-    # Read the OpenEMR patient ID from the saved file
+    # load patient ID
     with open(PATIENT_ID_FILE) as f:
         for line in f:
             if "openemr_patient_id" in line and "=" in line:
@@ -152,20 +153,19 @@ def find_patient_with_snomed_condition():
     print(f"Condition search status: {status}")
     if status != 200 or not isinstance(conditions_bundle, dict):
         raise Exception("Could not retrieve conditions for patient.")
-    # Print all conditions found
+    # all conditions
     entries = conditions_bundle.get("entry", [])
     print(f"Found {len(entries)} condition(s):")
     for e in entries:
         c = e.get("resource", {})
         print(f"  - {c.get('code', {}).get('text', 'No text')}")
-    # Check if any condition already has a SNOMED coding attached
+    # check SNOMED coding
     condition, snomed_id, snomed_term = get_snomed_condition(conditions_bundle)
     if condition:
         print(f"SNOMED-coded condition found: {snomed_term} ({snomed_id})")
         return patient, condition, snomed_id, snomed_term
     print("No SNOMED coding found on conditions. Searching Hermes by condition name.")
-    # List of preferred chronic conditions to look for first
-    # If the patient has one of these, it is selected before checking other conditions
+    # preferred conditions
     PREFERRED_CONDITIONS = [
         "essential hypertension",
         "hypertension",
@@ -177,7 +177,7 @@ def find_patient_with_snomed_condition():
         "generalized anxiety disorder",
         "gastroesophageal reflux disease",
     ]
-    # First pass: look for a preferred condition by name
+    # preferred match
     for entry in entries:
         cond = entry.get("resource", {})
         text = cond.get("code", {}).get("text", "")
@@ -186,7 +186,7 @@ def find_patient_with_snomed_condition():
             if snomed_id:
                 print(f"Selected preferred condition '{text}' -> SNOMED {snomed_id} ({snomed_term})")
                 return patient, cond, snomed_id, snomed_term
-    # Second pass: try the first condition that Hermes can resolve
+    # fallback match
     for entry in entries:
         cond = entry.get("resource", {})
         text = cond.get("code", {}).get("text", "")
@@ -204,14 +204,14 @@ def find_patient_with_snomed_condition():
 
 
 def search_snomed_by_term(term):
-    # Search Hermes for a SNOMED concept ID for the given condition term
+    # search by term
     import re
-    # Remove trailing SNOMED semantic tags like "(disorder)" or "(situation)" from the term
+    # strip semantic tags
     clean = re.sub(r"\s*\([^)]+\)\s*$", "", term).strip()
     if not clean:
         return None, None
     url = f"{HERMES_BASE_URL}/search"
-    # Use Hermes to search for the SNOMED concept, constrained to the disorder hierarchy
+    # disorder hierarchy only
     params = {
         "s": clean,
         "constraint": "<< 64572001",
@@ -231,7 +231,7 @@ def search_snomed_by_term(term):
 
 
 def get_parent_concept(concept_id):
-    # Find the parent SNOMED concept using Hermes ECL (>! means immediate parent)
+    # find parent
     url = f"{HERMES_BASE_URL}/search"
     params = {
         "constraint": f">! {concept_id}",
@@ -248,8 +248,8 @@ def get_parent_concept(concept_id):
 
 
 def build_primary_patient(source_patient: Dict[str, Any]):
-    # Build a Patient resource for the Primary Care server using OpenEMR data
-    # --- identifiers ---
+    # build patient
+    # identifiers
     identifiers = []
     for id_obj in source_patient.get("identifier", []):
         identifiers.append({
@@ -258,13 +258,13 @@ def build_primary_patient(source_patient: Dict[str, Any]):
             "system": id_obj.get("system", "Unknown"),
             "value": id_obj.get("value", "Unknown")
         })
-    # Include the OpenEMR internal ID as a secondary identifier
+    # OpenEMR reference ID
     identifiers.append({
         "use": "secondary",
         "system": "http://openemr.local/patient-id",
         "value": source_patient.get("id", "Unknown")
     })
-    # --- names ---
+    # names
     names = []
     for n in source_patient.get("name", []):
         names.append({
@@ -274,7 +274,7 @@ def build_primary_patient(source_patient: Dict[str, Any]):
         })
     if not names:
         names = [{"use": "official", "family": "Unknown", "given": ["Unknown"]}]
-    # --- addresses ---
+    # addresses
     addresses = []
     for addr in source_patient.get("address", []):
         addresses.append({
@@ -294,10 +294,9 @@ def build_primary_patient(source_patient: Dict[str, Any]):
             "district": "Unknown", "state": "Unknown",
             "postalCode": "Unknown", "period": {}
         }]
-    # --- telecoms ---
+    # telecoms
     telecoms = []
     for t in source_patient.get("telecom", []):
-        # system must be a valid FHIR ContactPointSystem code
         system = t.get("system")
         if system:
             telecoms.append({
@@ -404,11 +403,11 @@ def build_primary_condition(primary_patient_id, parent_id, parent_term, conditio
                 "coding": [
                     {
                         "system": "http://snomed.info/sct",
-                        "code": "113257007",
-                        "display": "Cardiovascular system structure"
+                        "code": "51840005",
+                        "display": "Systemic circulatory system structure (body structure)"
                     }
                 ],
-                "text": "Cardiovascular system"
+                "text": "Finding site - Systemic circulatory system"
             }
         ],
         "subject": {
@@ -468,6 +467,8 @@ def main():
     status, created_condition = create_primary_condition(primary_condition)
     print("\nCreate Condition status:", status)
     print("Create Condition response:", created_condition)
+    if isinstance(created_condition, dict) and created_condition.get("id"):
+        print("Created Primary Care Condition ID:", created_condition["id"])
     save_output(
         patient["id"],
         primary_patient_id,
