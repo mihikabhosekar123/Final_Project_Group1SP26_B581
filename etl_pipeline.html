@@ -131,7 +131,7 @@
       <h2>Extraction</h2>
 
       <h3>Authentication &amp; Authorization</h3>
-      <p>All extraction calls to OpenEMR use a Bearer token stored in <code>src/data/access_token.json</code>. The token is loaded at runtime — never hardcoded. A separate refresh script (<code>src/refresh_token.py</code>) must be run before each session since tokens expire hourly.</p>
+      <p>All extraction calls to OpenEMR use a Bearer token stored in <code>src/data/access_token.json</code>. The token is loaded at runtime, never hardcoded. A separate refresh script (<code>src/refresh_token.py</code>) must be run before each session since tokens expire hourly.</p>
       <img src="./assets/loading_data.png" alt="loading_data Diagram" class="loading_data-img">
 
       <h3>Extracting Patient Data with FHIR Search Parameters</h3>
@@ -171,7 +171,7 @@
       <img src="./assets/snomed_searcht1&t2.png" >
 
       <h3>SNOMED &rarr; ICD-10 Mapping (Task 5)</h3>
-      <p>ICD-10 mapping is fully automated via Hermes refsets — no ICD code is hardcoded. We first fetch the available refsets for the concept, then use one to map to ICD-10:</p>
+      <p>ICD-10 mapping is fully automated via Hermes refsets, no ICD code is hardcoded. We first fetch the available refsets for the concept, then use one to map to ICD-10:</p>
       <img src="./assets/icd_mapping.png">
 
       <h3>Patient Resource Transformation (Task 1)</h3>
@@ -199,7 +199,7 @@
         <li>Fetch the full Patient resource by ID from OpenEMR</li>
         <li>Demonstrate FHIR search parameters: search patient by name, birthdate, gender</li>
         <li>Fetch all conditions for the patient (<code>_sort=-_lastUpdated</code>, <code>_count=50</code>)</li>
-        <li>Select the condition with a SNOMED coding — prefer chronic conditions (Essential Hypertension, Diabetes, etc.); fall back to Hermes search by condition text</li>
+        <li>Select the condition with a SNOMED coding, prefer chronic conditions (Essential Hypertension, Diabetes, etc.); fall back to Hermes search by condition text</li>
         <li>Query Hermes ECL <code>&gt;! {snomed_code}</code> to get the immediate parent concept</li>
         <li>Build and POST Patient to Primary Care server</li>
         <li>Build and POST parent Condition to Primary Care server</li>
@@ -319,7 +319,7 @@
       <ul>
         <li>Complex interoperability across multiple FHIR systems using standardized search parameters</li>
         <li>Use of SNOMED CT ECL for dynamic clinical terminology navigation (parent and child concepts)</li>
-        <li>Fully automated ICD-10 mapping via Hermes refsets — no diagnosis codes hardcoded</li>
+        <li>Fully automated ICD-10 mapping via Hermes refsets, no diagnosis codes hardcoded</li>
         <li>Transformation from FHIR R4 JSON &rarr; HL7 v2 ADT format for legacy system interoperability</li>
         <li>Robust task chaining: IDs and codes saved between tasks to avoid redundant API calls</li>
         <li>Secure credential management: Bearer token loaded from file at runtime, never embedded in source code</li>
