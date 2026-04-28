@@ -213,16 +213,10 @@ child_id, child_term = find_child_concept("59621000")
       <div class="highlight">
         <p><strong>SNOMED:</strong> 59621000 (Essential hypertension) &rarr; refset <code>447562003</code> &rarr; <strong>ICD-10-CM: I10</strong> (Essential (primary) hypertension)</p>
       </div>
-      <pre><code>def automate_icd_lookup:
-    # Step 1: get all refsets available for this concept from Hermes
-    extended = get_extended_snomed(snomed_code)
-    refsets = extended.get("refsets", [])
+      <img src="./assets/icd_mapping.png" alt="challenge Diagram">
 
-    # Step 2: use the ICD-10-CM refset to get the mapped code
-    refset_id = refsets[-1]
-    icd_code, icd_display = get_icd_mapping(snomed_code, refset_id)
-    return icd_code, icd_display
-    # Returns: "I10", "Essential (primary) hypertension"</code></pre>
+   <pre>
+     # Returns: "I10", "Essential (primary) hypertension"</code></pre>
       <p>The mapped ICD code was then embedded directly in the HL7 v2 DG1 segment with no manual lookup required.</p>
     </section>
 
