@@ -190,6 +190,9 @@ performed_dt   = datetime.now(timezone.utc)</code></pre>
       <h2>Task Distribution and Dependencies</h2>
       <p>All five tasks are designed to chain together. Task 1 creates the foundation that all subsequent tasks depend on. IDs and SNOMED codes are saved to a shared output file to avoid redundant API calls:</p>
       <img src="./assets/Task_Distribution_percentage_.png" alt="Tasks Diagram">
+        <p class="figure-caption">
+  <strong>Figure 2:</strong> Tasks 2–5 load previously saved data at startup, eliminating the need for repeated OpenEMR patient lookups and improving overall pipeline efficiency.
+</p>
       <p>Tasks 2–5 load from this file at startup — no repeated OpenEMR patient lookups needed.</p>
       <table style="width:100%;border-collapse:collapse;margin-top:16px;">
         <thead>
