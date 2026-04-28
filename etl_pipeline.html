@@ -205,14 +205,7 @@
         <li>Build and POST parent Condition to Primary Care server</li>
         <li>Save IDs and SNOMED codes to <code>data/task1_parent_output.txt</code></li>
       </ol>
-      <pre><code># Step 6: Get parent concept via Hermes ECL
-parent_id, parent_term = get_parent_concept(snomed_id)
-# snomed_id = 59621000 (Essential hypertension)
-# parent_id = 38341003, parent_term = "Hypertensive disorder"
-
-# Step 7-8: Create resources on Primary Care server
-primary_patient_id = create_primary_patient(patient_resource)
-create_primary_condition(primary_patient_id, parent_id, parent_term)</code></pre>
+      <img src="./assets/etl%20task%201%20result.png">
     </section>
 
     <section>
@@ -228,14 +221,7 @@ create_primary_condition(primary_patient_id, parent_id, parent_term)</code></pre
         <li>Query Hermes ECL <code>&lt;! {concept_id}</code> to get the immediate child concept</li>
         <li>Build and POST child Condition to Primary Care server using Primary Care patient ID from Task 1</li>
       </ol>
-      <pre><code># Step 5: Find child concept
-child_id, child_term = find_child_concept(concept_id)
-# concept_id = 59621000 (Essential hypertension)
-# child_id   = 1201005, child_term = "Benign essential hypertension"
-
-# Step 6: Post child condition
-target_condition = build_target_condition(primary_care_patient_id, child_term, snomed_id=child_id)
-status, response = create_condition(PRIMARY_CARE_BASE_URL, target_condition)</code></pre>
+      <img src="./assets/etl_task_2_result.png">
     </section>
 
     <section>
@@ -287,16 +273,8 @@ status, response = create_condition(PRIMARY_CARE_BASE_URL, target_condition)</co
         <li>Build ADT A01 message using hl7apy with MSH, PID, PV1, DG1 segments</li>
         <li>Save to <code>task5/adt_message.txt</code></li>
       </ol>
-      <img
-  src="images/task5_adt_message.png"
-  alt="HL7 ADT A01 message construction code"
-  style="max-width: 100%; height: auto;"
-/>
-      <p>Generated HL7 v2 ADT A01 message:</p>
-      <pre><code>MSH|^~\&|OpenEMR|IUHealth|PrimaryCareEHR|IUHealth|20260425201954||ADT^A01|MSG00001|P|2.5
-PID|1||9d0432ce-07ad-42c4-953b-e448fd17d685^^^OpenEMR^MR||Smith^Emma||20120430|F|||1023 Cartwright Viaduct^^Newton^Massachusetts^02468
-PV1|1|O
-DG1|1||I10^ICD-10 Term^ICD-10-CM|Essential hypertension|20260425|A</code></pre>
+      <img src="./assets/etl_ADT.png">
+
     </section>
 
     <section>

@@ -259,10 +259,8 @@
       <span class="tag">Slide 6 &mdash; HL7 v2</span>
       <h2>HL7 v2 Interoperability</h2>
       <p>Task 5 demonstrates interoperability between FHIR R4 and the HL7 v2 messaging standard. We used the hl7apy Python library to build an ADT A01 admission message. The ICD-10 code was mapped automatically using Hermes, with no hardcoded values.</p>
-      <pre><code>MSH|^~\&|OpenEMR|IUHealth|PrimaryCareEHR|IUHealth|20260425201954||ADT^A01|MSG00001|P|2.5
-PID|1||9d0432ce-07ad-42c4-953b-e448fd17d685^^^OpenEMR^MR||Smith^Emma||20120430|F|||1023 Cartwright Viaduct^^Newton^Massachusetts^02468
-PV1|1|O
-DG1|1||I10^ICD-10 Term^ICD-10-CM|Essential hypertension|20260425|A</code></pre>
+      <img src="./assets/etl_ADT.png">
+
       <ul>
         <li><strong>MSH:</strong> Message header — identifies sending and receiving systems, timestamp, message type</li>
         <li><strong>PID:</strong> Patient identification — name, DOB, gender, address, and MRN</li>
