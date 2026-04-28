@@ -111,16 +111,7 @@
 
       <h3>Authentication &amp; Authorization</h3>
       <p>All extraction calls to OpenEMR use a Bearer token stored in <code>src/data/access_token.json</code>. The token is loaded at runtime — never hardcoded. A separate refresh script (<code>src/refresh_token.py</code>) must be run before each session since tokens expire hourly.</p>
-      <pre><code>def load_token():
-    token_path = Path(__file__).resolve().parent.parent / "src" / "data" / "access_token.json"
-    with open(token_path) as f:
-        return json.load(f)["access_token"]
-
-def openemr_headers():
-    return {
-        "Accept": "application/fhir+json",
-        "Authorization": f"Bearer {load_token()}"
-    }</code></pre>
+        <img src="./assets/loading_data.png" alt="ETL Pipeline Workflow">
 
       <h3>Extracting Patient Data with FHIR Search Parameters</h3>
       <p>We loaded the OpenEMR patient ID from the saved file, fetched the patient resource by ID, then used FHIR search parameters to demonstrate a filtered search by name, birthdate, and gender:</p>
