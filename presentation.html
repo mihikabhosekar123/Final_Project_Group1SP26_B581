@@ -241,20 +241,6 @@
     in <code>meta.profile</code>.
   </p>
 </div>
-        <h3>Resources created on Primary Care FHIR server:</h3>
-        <p>
-          Patient (ID 1055) &mdash;
-          Parent Condition (Hypertensive disorder, 38341003) &mdash;
-          Child Condition (Benign essential hypertension, 1201005) &mdash;
-          Blood Pressure Observation (128/85 mmHg) &mdash;
-          Clavicle X-ray Procedure (SNOMED 168594001)
-        </p>
-      </div>
-      <div class="slide">
-        <h3>Validation (separate step):</h3>
-        <p>Resources from Tasks 1 and 2 are validated using <code>task1/Validate_resources.py</code> and <code>task2/validation.py</code>. Each script fetches the created resource from the Primary Care server by ID and calls <code>POST /&#123;resource&#125;/$validate</code> with the dental informatics profile URL set in <code>meta.profile</code>.</p>
-      </div>
-    </section>
 
     <section>
       <span class="tag">Slide 5 &mdash; Task Details</span>
