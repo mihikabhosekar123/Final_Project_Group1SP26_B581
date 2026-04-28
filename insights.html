@@ -122,10 +122,28 @@
       <span class="tag">Key Insight 2</span>
       <h2>SNOMED CT Hierarchy Enables Clinical Data Transformation</h2>
       <p>Our pipeline leveraged SNOMED CT's hierarchical structure to transform a single condition code into parent (broader) and child (narrower) concepts using Hermes ECL queries. This is the core of the ETL transformation step.</p>
-      <div class="highlight">
-  <img src="./assets/Snomed_CT_clinica_Parent.png"
-       alt="SNOMED Diagram"
-       class="small-figure">
+      <div class="snomed-box">
+  <div class="snomed-row">
+    <span class="label">(Task 1) Parent</span>
+    <span class="text">Hypertensive disorder</span>
+    <span class="code">38341003</span>
+  </div>
+
+  <div class="arrow">↓</div>
+
+  <div class="snomed-row">
+    <span class="label">Condition</span>
+    <span class="text">Essential (primary) hypertension</span>
+    <span class="code">59621000</span>
+  </div>
+
+  <div class="arrow">↓</div>
+
+  <div class="snomed-row">
+    <span class="label">(Task 2) Child</span>
+    <span class="text">Benign essential hypertension</span>
+    <span class="code">1201005</span>
+  </div>
 </div>
       <pre><code># Parent lookup: >! means immediate parent in SNOMED hierarchy
 parent_id, parent_term = get_parent_concept("59621000")
