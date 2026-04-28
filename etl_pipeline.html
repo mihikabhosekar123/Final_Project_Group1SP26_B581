@@ -124,7 +124,9 @@
 
       <h3>Extracting Patient Data with FHIR Search Parameters</h3>
       <p>We loaded the OpenEMR patient ID from the saved file, fetched the patient resource by ID, then used FHIR search parameters to demonstrate a filtered search by name, birthdate, and gender:</p>
-      <pre><code>def search_patient(given=None, family=None, birthdate=None, gender=None):
+        <img src="./assets/extracting_data.png" alt="ETL Pipeline Workflow">
+
+        <pre><code>def search_patient(given=None, family=None, birthdate=None, gender=None):
     url = f"{OPENEMR_BASE_URL}/Patient"
     params = {}
     if given:     params["given"] = given
