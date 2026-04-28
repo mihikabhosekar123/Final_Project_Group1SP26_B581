@@ -35,9 +35,24 @@
     ul { margin: 10px 0 12px 24px; }
     li { margin-bottom: 8px; line-height: 1.7; color: var(--muted); }
     pre {
-      background: #1e293b; color: #e2e8f0; border-radius: 10px;
-      padding: 18px 20px; overflow-x: auto; margin: 14px 0; font-size: 0.88rem; line-height: 1.6;
-    }
+  background: #1e293b;
+  color: #e2e8f0;
+  border-radius: 6px;
+  padding: 24px 28px;
+  margin: 24px auto;
+  max-width: 750px;
+  width: 100%;
+  overflow-x: hidden;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.88rem;
+  line-height: 1.7;
+}
+
+pre code {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
     code { font-family: "Courier New", monospace; }
     .tag {
       background: #dbeafe; color: #1e3a8a; font-size: 0.75rem; font-weight: 700;
