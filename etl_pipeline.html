@@ -213,14 +213,7 @@ Example call:
 
       <p>Intermediate results (patient IDs, SNOMED codes) are saved to <code>data/task1_parent_output.txt</code> so each subsequent task can load them without repeating API calls:</p>
       <img src="./assets/immediate_result.png" alt="searching term">
-        <pre><code>def save_output(openemr_patient_id, primary_patient_id, snomed_concept_id, ...):
-    with open(ID_OUTPUT_FILE, "w") as f:
-        f.write(f'openemr_patient_id="{openemr_patient_id}"\n')
-        f.write(f'primary_patient_id="{primary_patient_id}"\n')
-        f.write(f'snomed_concept_id="{snomed_concept_id}"\n')
-        f.write(f'snomed_term="{snomed_term}"\n')
-        f.write(f'parent_concept_id="{parent_concept_id}"\n')
-        f.write(f'parent_term="{parent_term}"\n')</code></pre>
+
     </section>
 
     <section>
