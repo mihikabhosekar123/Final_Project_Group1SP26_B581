@@ -279,6 +279,8 @@ status, response = create_condition(PRIMARY_CARE_BASE_URL, target_condition)</co
         <li>POST Observation to Primary Care server</li>
       </ol>
         <img src="./assets/task3_observation.png" alt="searching term">
+                <img src="./assets/Real_world_blood_pressure_ob_loca_insight%20.png" alt="searching term">
+
       <pre><code>def find_bp_observation(data):
     for entry in data.get("entry", []):
         obs = entry.get("resource", {})
