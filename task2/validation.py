@@ -1,4 +1,4 @@
-# Validation Task 2
+# Task 2 Validation
 import requests
 import json
 from pathlib import Path
@@ -20,7 +20,7 @@ def get_headers():
 
 
 def load_task1_ids():
-    """Read IDs and SNOMED details written by task1_parent.py."""
+    # load saved IDs
     ids = {}
     with open(TASK1_OUTPUT_FILE) as f:
         for line in f:
@@ -31,7 +31,7 @@ def load_task1_ids():
 
 
 def find_child_concept(concept_id: str):
-    """Find the immediate child SNOMED concept using Hermes ECL (<! means immediate child)."""
+    # find child concept
     url = f"{HERMES_BASE_URL}/search"
     params = {"constraint": f"<! {concept_id}", "maxHits": 1}
     response = requests.get(url, params=params, timeout=30)
@@ -45,7 +45,7 @@ def find_child_concept(concept_id: str):
 
 
 def get_conditions_for_patient(patient_id: str) -> Dict[str, Any]:
-    """Fetch all conditions for a patient from the Primary Care FHIR server."""
+    # fetch conditions
     url = f"{PRIMARY_CARE_BASE_URL}/Condition?patient={patient_id}"
     response = requests.get(url, headers=get_headers(), timeout=30)
     if response.status_code != 200:
@@ -63,7 +63,7 @@ def validate_resource(resource_type: str, resource_body: Dict[str, Any]):
 
 
 if __name__ == "__main__":
-    # Load IDs and SNOMED concept from Task 1 output file
+    # load task1 IDs
     ids = load_task1_ids()
     primary_patient_id = ids.get("primary_patient_id")
     snomed_concept_id  = ids.get("snomed_concept_id")
@@ -79,13 +79,13 @@ if __name__ == "__main__":
         raise Exception(f"No child concept found for SNOMED {snomed_concept_id}")
     print(f"Child concept: {child_term} ({child_id})")
 
-    # Fetch all conditions for this patient from Primary Care server
+    # fetch conditions
     print(f"\nFetching conditions for patient {primary_patient_id} from Primary Care server...")
     conditions_bundle = get_conditions_for_patient(primary_patient_id)
     entries = conditions_bundle.get("entry", [])
     print(f"Found {len(entries)} condition(s) on Primary Care server")
 
-    # Find the condition that uses the child SNOMED concept code
+    # find child condition
     child_condition = None
     for entry in entries:
         cond = entry.get("resource", {})
@@ -98,13 +98,13 @@ if __name__ == "__main__":
 
     if child_condition:
         print(f"Found child condition on Primary Care server: {child_condition.get('id')}")
-        # Ensure the dental informatics profile is present in meta
+        # ensure profile
         child_condition.setdefault("meta", {})
         cond_profiles = child_condition["meta"].setdefault("profile", [])
         if CONDITION_PROFILE not in cond_profiles:
             cond_profiles.append(CONDITION_PROFILE)
     else:
-        # If not yet on server, build the resource from Hermes data for validation demo
+        # build from Hermes data
         print("Child condition not found on server. Building from Hermes data for validation.")
         child_condition = {
             "resourceType": "Condition",
@@ -130,13 +130,14 @@ if __name__ == "__main__":
             "subject": {"reference": f"Patient/{primary_patient_id}"}
         }
 
-    # Add a minimal narrative to satisfy the dom-6 best-practice constraint.
     if "text" not in child_condition:
         child_condition["text"] = {
             "status": "generated",
             "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Condition resource</div>"
         }
 
-    # --- Validate the child Condition ---
+    print(f"\n  Validating against profile: {CONDITION_PROFILE}")
+
+    # validate child condition
     condition_status, condition_result = validate_resource("Condition", child_condition)
     print("\nChild Condition validation status:", condition_status)

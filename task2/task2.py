@@ -1,4 +1,4 @@
-#task 2
+# Task 2 Code
 from typing import Dict, Any
 from datetime import date
 import requests
@@ -16,12 +16,10 @@ TASK1_OUTPUT_FILES = [
     Path(__file__).resolve().parent.parent / "src" / "data" / "new_primary_care_patient_id.txt",
 ]
 
-
 def load_token():
     token_path = Path(__file__).resolve().parent.parent / "src" / "data" / "access_token.json"
     with open(token_path) as f:
         return json.load(f)["access_token"]
-
 
 def load_task1_ids():
     ids = {}
@@ -81,7 +79,7 @@ def find_condition_by_name(conditions_data, condition_name: str):
 
 
 def find_child_concept(concept_id: str) -> tuple:
-    # Find a child SNOMED concept using Hermes ECL (<! means immediate child)
+    # find child concept
     url = f"{HERMES_BASE_URL}/search"
     params = {"constraint": f"<! {concept_id}", "maxHits": 1}
     try:
@@ -157,16 +155,16 @@ def build_target_condition(patient_id: str, condition_text: str, snomed_id: str 
             "text": "Moderate"
         },
         "code": code_block,
-        "Finding Site": [
+        "bodySite": [
             {
                 "coding": [
                     {
                         "system": "http://snomed.info/sct",
                         "code": "51840005",
-                        "display": "Systemic circulatory system structure"
+                        "display": "Systemic circulatory system structure (body structure)"
                     }
                 ],
-                "text": "Systemic circulatory system structure"
+                "text": "Finding site - Systemic circulatory system"
             }
         ],
         "subject": {
@@ -212,7 +210,6 @@ if __name__ == "__main__":
     print(f"Birth Date: {patient.get('birthDate', 'N/A')}")
     print()
 
-    # Step 2: finding all conditions for this patient
     print("Step 2: Retrieving all conditions for this patient")
     conditions_result = get_all_conditions_for_patient(OPENEMR_BASE_URL, patient_id)
     print(f"Conditions retrieval status: {conditions_result[0]}")
@@ -228,7 +225,6 @@ if __name__ == "__main__":
         print("No conditions found for this patient. Exiting.")
         exit(1)
 
-    # Step 3: Getting one specific condition - Essential Hypertension
     print("Step 3: Selecting condition - Essential Hypertension")
     essential = find_condition_by_name(conditions_result[1], "Essential Hypertension")
 
@@ -258,7 +254,7 @@ if __name__ == "__main__":
                 break
 
     if not concept_id:
-        # SNOMED code not on the condition in OpenEMR, search Hermes by condition text
+        # fallback: search Hermes
         condition_text = essential.get("code", {}).get("text", "Essential Hypertension")
         search_url = f"{HERMES_BASE_URL}/search"
         search_params = {"s": condition_text, "constraint": "<< 64572001", "maxHits": 1}
