@@ -281,24 +281,8 @@ status, response = create_condition(PRIMARY_CARE_BASE_URL, target_condition)</co
         <img src="./assets/task3_observation.png" alt="searching term">
                 <img src="./assets/Real_world_blood_pressure_ob_loca_insight%20.png" alt="searching term">
 
-      <pre><code>def find_bp_observation(data):
-    for entry in data.get("entry", []):
-        obs = entry.get("resource", {})
-        for coding in obs.get("code", {}).get("coding", []):
-            if coding.get("code") == "85354-9":
-                return obs
-    return None
 
-def extract_bp_values(observation):
-    systolic, diastolic = None, None
-    for comp in observation.get("component", []):
-        code = comp.get("code", {}).get("coding", [{}])[0].get("code")
-        value = comp.get("valueQuantity", {}).get("value")
-        if code == "8480-6":   systolic = value
-        elif code == "8462-4": diastolic = value
-    return systolic, diastolic, observation.get("effectiveDateTime")
-
-# Note: OpenEMR FHIR API returns the BP panel but both component values
+<pre># Note: OpenEMR FHIR API returns the BP panel but both component values
 # come back with dataAbsentReason. The confirmed vitals values (128/85,
 # recorded 2024-06-03) are used when the API does not return numbers.</code></pre>
       <p>The Observation resource posted to Primary Care includes both components, body site, and clinical interpretation:</p>
