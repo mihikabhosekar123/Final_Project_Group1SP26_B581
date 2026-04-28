@@ -230,7 +230,7 @@ child_id, child_term = find_child_concept("59621000")
 
       <h3>No Structured Procedure Resource</h3>
       <p>The pipeline searches for procedures both by patient ID and by each encounter ID. If nothing is found, it falls back gracefully to a Clavicle X-ray with a dynamic timestamp:</p>
-      <pre><code># Fallback when no OpenEMR procedure found
+      <pre><code># There is a fallback when no OpenEMR procedure found
 snomed_code    = "168594001"
 snomed_display = "X-ray of clavicle"
 performed_dt   = datetime.now(timezone.utc)</code></pre>
