@@ -69,6 +69,41 @@
   border-radius: 20px;
   overflow: hidden;
 }
+    .resource-box {
+  background: #eff6ff;
+  border-left: 5px solid var(--blue);
+  border-radius: 16px;
+  padding: 24px;
+  margin: 24px 0;
+}
+
+.resource-box h3 {
+  color: var(--dark-blue);
+  font-size: 1.25rem;
+  margin: 0 0 14px;
+}
+
+.resource-list {
+  display: grid;
+  gap: 10px;
+}
+
+.resource-list span {
+  background: white;
+  border: 1px solid var(--light-blue);
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.resource-box code {
+  background: white;
+  color: var(--blue);
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
   </style>
 </head>
 <body>
@@ -182,6 +217,30 @@
       <h2>Loading &mdash; Primary Care FHIR Server</h2>
       <p>Each FHIR resource (Patient, Condition, Observation, Procedure) is POSTed to the Primary Care server. All resources include the dental informatics FHIR profile in <code>meta.profile</code> so they can be validated against the profile's constraints.</p>
       <div class="slide">
+        <div class="resource-box">
+  <h3>Resources Created on the Primary Care FHIR Server</h3>
+
+  <div class="resource-list">
+    <span>Patient ID: 1055</span>
+    <span>Parent Condition: Hypertensive disorder — SNOMED 38341003</span>
+    <span>Child Condition: Benign essential hypertension — SNOMED 1201005</span>
+    <span>Blood Pressure Observation: 128/85 mmHg</span>
+    <span>Procedure: Clavicle X-ray — SNOMED 168594001</span>
+  </div>
+</div>
+
+<div class="resource-box">
+  <h3>Validation Step</h3>
+
+  <p>
+    Resources from Tasks 1 and 2 were validated using separate validation scripts:
+    <code>task1/validate_resources.py</code> and <code>task2/validation.py</code>.
+    Each script retrieves the created resource from the Primary Care FHIR server by ID
+    and submits it to the FHIR validation endpoint using
+    <code>POST /{resource}/$validate</code>. The dental informatics profile URL is included
+    in <code>meta.profile</code>.
+  </p>
+</div>
         <h3>Resources created on Primary Care FHIR server:</h3>
         <p>
           Patient (ID 1055) &mdash;
