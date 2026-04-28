@@ -209,18 +209,11 @@ Example call:
       <h2>Loading</h2>
       <p>All POST requests follow the same pattern. A status of 201 confirms the resource was created. All resources include <code>meta.profile</code> so the Primary Care server can validate them against the dental informatics FHIR profiles.</p>
       <img src="./assets/create_primary_condition_loading_loca.png" alt="searching term">
-        <pre><code>def create_condition(resource):
-    url = f"{PRIMARY_CARE_BASE_URL}/Condition"
-    headers = {
-        "Accept": "application/fhir+json",
-        "Content-Type": "application/fhir+json"
-    }
-    response = requests.post(url, headers=headers, json=resource, timeout=60)
-    return response.status_code, response.json()
+<p># Response on success: status 201, body contains "id" field</p>
 
-# Response on success: status 201, body contains "id" field</code></pre>
       <p>Intermediate results (patient IDs, SNOMED codes) are saved to <code>data/task1_parent_output.txt</code> so each subsequent task can load them without repeating API calls:</p>
-      <pre><code>def save_output(openemr_patient_id, primary_patient_id, snomed_concept_id, ...):
+      <img src="./assets/immediate_result.png" alt="searching term">
+        <pre><code>def save_output(openemr_patient_id, primary_patient_id, snomed_concept_id, ...):
     with open(ID_OUTPUT_FILE, "w") as f:
         f.write(f'openemr_patient_id="{openemr_patient_id}"\n')
         f.write(f'primary_patient_id="{primary_patient_id}"\n')
