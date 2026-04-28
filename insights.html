@@ -160,28 +160,14 @@ child_id, child_term = find_child_concept("59621000")
       <p>Real-world healthcare FHIR servers do not always return fully populated resources.</p>
       <h3>Blood Pressure Observation</h3>
       <p>The OpenEMR FHIR API returned the Blood Pressure panel (LOINC 85354-9) but both component values came back with <code>dataAbsentReason</code> — the API acknowledges the values exist but does not expose them. Our code handles this gracefully:</p>
-      <pre><code>def extract_bp_values(observation):
-    systolic, diastolic = None, None
-    for comp in observation.get("component", []):
-        code = comp.get("code", {}).get("coding", [{}])[0].get("code")
-        value = comp.get("valueQuantity", {}).get("value")  # None if dataAbsentReason
-        if code == "8480-6":   systolic = value
-        elif code == "8462-4": diastolic = value
-    return systolic, diastolic, observation.get("effectiveDateTime")
-
-# If either is None, use the confirmed vitals values from the OpenEMR screen
-if systolic is None or diastolic is None:
-    systolic, diastolic = 128, 85
-    effective_dt = "2024-06-03T09:20:43+00:00"</code></pre>
-
-
+      <img src="./assets/task3_observation.png" alt="obs Diagram">
 
       <h3>No Structured Procedure Resource</h3>
       <p>The pipeline searches for procedures both by patient ID and by each encounter ID. If nothing is found, it falls back gracefully to a Clavicle X-ray with a dynamic timestamp:</p>
       <pre><code># Fallback when no OpenEMR procedure found
 snomed_code    = "168594001"
 snomed_display = "X-ray of clavicle"
-performed_dt   = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+00:00")</code></pre>
+performed_dt   = datetime.now(timezone.utc)</code></pre>
       <p><strong>Lesson Learned:</strong> Always plan for incomplete data. Defensive <code>.get()</code> with fallback values and explicit fallback logic prevents crashes and maintains pipeline continuity.</p>
     </section>
     <section>
