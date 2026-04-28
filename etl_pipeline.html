@@ -111,48 +111,18 @@
 
       <h3>Authentication &amp; Authorization</h3>
       <p>All extraction calls to OpenEMR use a Bearer token stored in <code>src/data/access_token.json</code>. The token is loaded at runtime — never hardcoded. A separate refresh script (<code>src/refresh_token.py</code>) must be run before each session since tokens expire hourly.</p>
-      <pre><code>def load_token():
-    token_path = Path(__file__).resolve().parent.parent / "src" / "data" / "access_token.json"
-    with open(token_path) as f:
-        return json.load(f)["access_token"]
-
-def openemr_headers():
-    return {
-        "Accept": "application/fhir+json",
-        "Authorization": f"Bearer {load_token()}"
-    }</code></pre>
+      <img src="./assets/loading_data.png" alt="loading_data Diagram" class="loading_data-img">
 
       <h3>Extracting Patient Data with FHIR Search Parameters</h3>
       <p>We loaded the OpenEMR patient ID from the saved file, fetched the patient resource by ID, then used FHIR search parameters to demonstrate a filtered search by name, birthdate, and gender:</p>
-      <pre><code>def search_patient(given=None, family=None, birthdate=None, gender=None):
-    url = f"{OPENEMR_BASE_URL}/Patient"
-    params = {}
-    if given:     params["given"] = given
-    if family:    params["family"] = family
-    if birthdate: params["birthdate"] = birthdate
-    if gender:    params["gender"] = gender
-    response = requests.get(url, headers=openemr_headers(), params=params, timeout=30)
-    return response.status_code, response.json()
-
-# Example call
-search_patient(given="Emma", family="Smith", birthdate="2012-04-30", gender="female")</code></pre>
+      <img src="./assets/extracting_data.png" alt="extracting_data Diagram" class="extracting_data-img">
 
       <p>Conditions are fetched for the patient sorted by most recent:</p>
-      <pre><code>def get_patient_conditions(patient_id):
-    url = f"{OPENEMR_BASE_URL}/Condition"
-    params = {
-        "patient": patient_id,       # filter by patient
-        "_sort": "-_lastUpdated",    # newest conditions first
-        "_count": "50"               # page size
-    }
-    response = requests.get(url, headers=openemr_headers(), params=params, timeout=30)
-    return response.status_code, response.json()</code></pre>
+      <img src="./assets/fetching_data.png" alt="fetching_data Diagram" class="fetching_data-img">
 
       <h3>Error Handling in Extraction</h3>
       <p>Each API response status code is checked before proceeding. If not 200/201 the script prints the status and exits rather than continuing with bad data:</p>
-      <pre><code>status, data = get_patient_conditions(openemr_patient_id)
-if status != 200 or not isinstance(data, dict):
-    raise Exception("Could not retrieve conditions for patient.")</code></pre>
+      <img src="./assets/error_handling.png" alt="error_handling Diagram" class="error_handling-img">
     </section>
 
     <section>
@@ -169,125 +139,33 @@ if status != 200 or not isinstance(data, dict):
 
       <h3>SNOMED Parent Lookup (Task 1)</h3>
       <p>We use ECL constraint <code>&gt;! &lt;snomed_code&gt;</code> meaning: direct parents only.</p>
-      <pre><code>def get_parent_concept(concept_id):
-    url = f"{HERMES_BASE_URL}/search"
-    params = {"constraint": f">! {concept_id}", "maxHits": 1}
-    response = requests.get(url, params=params, timeout=60)
-    status, body = get_json(response)
-    if status != 200 or not isinstance(body, list) or not body:
-        return None, None
-    parent = body[0]
-    parent_id = str(parent["conceptId"])
-    parent_term = parent.get("preferredTerm") or parent.get("term")
-    return parent_id, parent_term
-
-# Example: SNOMED 59621000 (Essential hypertension)
-# Returns:  38341003 (Hypertensive disorder)</code></pre>
+      <img src="./assets/task1_parent_lookup.png" >
 
       <h3>SNOMED Child Lookup (Task 2)</h3>
       <p>We use ECL constraint <code>&lt;! &lt;snomed_code&gt;</code> meaning: direct children only.</p>
-      <pre><code>def find_child_concept(concept_id: str) -> tuple:
-    url = f"{HERMES_BASE_URL}/search"
-    params = {"constraint": f"<! {concept_id}", "maxHits": 1}
-    response = requests.get(url, params=params, timeout=30)
-    if response.status_code != 200:
-        return None, None
-    results = response.json()
-    if results:
-        child = results[0]
-        child_id = str(child.get("conceptId", ""))
-        child_term = child.get("preferredTerm") or child.get("term", "")
-        return child_id, child_term
-    return None, None
-
-# Example: SNOMED 59621000 (Essential hypertension)
-# Returns:  1201005 (Benign essential hypertension)</code></pre>
+      <img src="./assets/task2_child_lookup.png" >
 
       <h3>SNOMED Search by Condition Name (Tasks 1 &amp; 2)</h3>
       <p>If the OpenEMR condition has no SNOMED coding attached, we search Hermes by the condition text, constrained to the disorder hierarchy (<code>&lt;&lt; 64572001</code>):</p>
-      <pre><code>def search_snomed_by_term(term):
-    url = f"{HERMES_BASE_URL}/search"
-    params = {
-        "s": term,
-        "constraint": "<< 64572001",   # disorder hierarchy only
-        "maxHits": 1
-    }
-    response = requests.get(url, params=params, timeout=30)
-    results = response.json()
-    if results:
-        first = results[0]
-        return str(first["conceptId"]), first.get("preferredTerm") or first.get("term")
-    return None, None</code></pre>
+      <img src="./assets/snomed_searcht1&t2.png" >
 
       <h3>SNOMED &rarr; ICD-10 Mapping (Task 5)</h3>
       <p>ICD-10 mapping is fully automated via Hermes refsets — no ICD code is hardcoded. We first fetch the available refsets for the concept, then use one to map to ICD-10:</p>
-      <pre><code>def automate_icd_lookup(snomed_code):
-    # Step 1: get refsets available for this concept
-    extended = get_extended_snomed(snomed_code)
-    refsets = extended.get("refsets", [])
-    refset_id = refsets[-1]   # use the ICD-10-CM map refset
-
-    # Step 2: map to ICD-10 using the refset
-    url = f"{HERMES_BASE_URL}/concepts/{snomed_code}/map/{refset_id}"
-    mappings = requests.get(url, timeout=30).json()
-    icd_code = mappings[0].get("mapTarget", "")
-    icd_display = mappings[0].get("mapTargetName", "ICD-10 Term")
-    return icd_code, icd_display
-
-# Example: SNOMED 59621000 + refset 447562003
-# Returns:  I10 (Essential (primary) hypertension)</code></pre>
+      <img src="./assets/icd_mapping.png">
 
       <h3>Patient Resource Transformation (Task 1)</h3>
       <p>We transform the OpenEMR Patient resource to match the Primary Care dental informatics patient profile. Address fields use a fallback to handle empty strings returned by OpenEMR:</p>
-      <pre><code>def build_primary_patient(source_patient):
-    cleaned_addresses = []
-    for addr in source_patient.get("address", []):
-        cleaned_addresses.append({
-            "use": addr.get("use", "home"),
-            "line": addr.get("line") or ["Not Available"],
-            "city": addr.get("city") or "Not Available",
-            "state": addr.get("state") or "Not Available",
-            "postalCode": addr.get("postalCode") or "Not Available"
-        })
-    return {
-        "resourceType": "Patient",
-        "meta": {
-            "profile": [
-                "https://dentalinformatics.online/B581/StructureDefinition/patient-profile"
-            ]
-        },
-        "active": True,
-        "name": source_patient.get("name", []),
-        "gender": source_patient.get("gender"),
-        "birthDate": source_patient.get("birthDate"),
-        "telecom": source_patient.get("telecom", []),
-        "address": cleaned_addresses
-    }</code></pre>
+      <img src="./assets/patient_resource_transformation.png">
     </section>
 
     <section>
       <span class="tag">Loading</span>
       <h2>Loading</h2>
       <p>All POST requests follow the same pattern. A status of 201 confirms the resource was created. All resources include <code>meta.profile</code> so the Primary Care server can validate them against the dental informatics FHIR profiles.</p>
-      <pre><code>def create_condition(resource):
-    url = f"{PRIMARY_CARE_BASE_URL}/Condition"
-    headers = {
-        "Accept": "application/fhir+json",
-        "Content-Type": "application/fhir+json"
-    }
-    response = requests.post(url, headers=headers, json=resource, timeout=60)
-    return response.status_code, response.json()
+      <img src="./assets/create_primary_condition_loading_loca.png">
 
-# Response on success: status 201, body contains "id" field</code></pre>
       <p>Intermediate results (patient IDs, SNOMED codes) are saved to <code>data/task1_parent_output.txt</code> so each subsequent task can load them without repeating API calls:</p>
-      <pre><code>def save_output(openemr_patient_id, primary_patient_id, snomed_concept_id, ...):
-    with open(ID_OUTPUT_FILE, "w") as f:
-        f.write(f'openemr_patient_id="{openemr_patient_id}"\n')
-        f.write(f'primary_patient_id="{primary_patient_id}"\n')
-        f.write(f'snomed_concept_id="{snomed_concept_id}"\n')
-        f.write(f'snomed_term="{snomed_term}"\n')
-        f.write(f'parent_concept_id="{parent_concept_id}"\n')
-        f.write(f'parent_term="{parent_term}"\n')</code></pre>
+      <img src="./assets/immediate_result.png">
     </section>
 
     <section>
@@ -352,26 +230,8 @@ status, response = create_condition(PRIMARY_CARE_BASE_URL, target_condition)</co
         <li>Build Observation resource with body site (Right arm), category (vital-signs), interpretation (H/High)</li>
         <li>POST Observation to Primary Care server</li>
       </ol>
-      <pre><code>def find_bp_observation(data):
-    for entry in data.get("entry", []):
-        obs = entry.get("resource", {})
-        for coding in obs.get("code", {}).get("coding", []):
-            if coding.get("code") == "85354-9":
-                return obs
-    return None
-
-def extract_bp_values(observation):
-    systolic, diastolic = None, None
-    for comp in observation.get("component", []):
-        code = comp.get("code", {}).get("coding", [{}])[0].get("code")
-        value = comp.get("valueQuantity", {}).get("value")
-        if code == "8480-6":   systolic = value
-        elif code == "8462-4": diastolic = value
-    return systolic, diastolic, observation.get("effectiveDateTime")
-
-# Note: OpenEMR FHIR API returns the BP panel but both component values
-# come back with dataAbsentReason. The confirmed vitals values (128/85,
-# recorded 2024-06-03) are used when the API does not return numbers.</code></pre>
+      <img src="./assets/task3_observation.png">
+      <img src="./assets/Task3_extract_bp.png">
       <p>The Observation resource posted to Primary Care includes both components, body site, and clinical interpretation:</p>
       <pre><code>"bodySite": {
     "coding": [{"system": "http://snomed.info/sct",
@@ -406,29 +266,7 @@ def extract_bp_values(observation):
         <li>If no procedure found: create a Clavicle X-ray (SNOMED 168594001) with <code>datetime.now()</code> as performed date</li>
         <li>Build and POST Procedure resource to Primary Care server</li>
       </ol>
-      <pre><code>def get_procedures(patient_id):
-    # Try by patient first
-    url = f"{OPENEMR_BASE_URL}/Procedure?patient={patient_id}&_count=100"
-    data = requests.get(url, headers=get_openemr_headers(), timeout=30).json()
-    if data.get("entry"):
-        return 200, data
-
-    # Fall back: search per encounter
-    enc_data = requests.get(f"{OPENEMR_BASE_URL}/Encounter?patient={patient_id}&_count=100",
-                            headers=get_openemr_headers(), timeout=30).json()
-    for entry in enc_data.get("entry", []):
-        enc_id = entry["resource"].get("id")
-        proc_data = requests.get(
-            f"{OPENEMR_BASE_URL}/Procedure?encounter=Encounter/{enc_id}&_count=100",
-            headers=get_openemr_headers(), timeout=30).json()
-        if proc_data.get("entry"):
-            return 200, proc_data
-    return 200, data
-
-# Fallback when no OpenEMR procedure exists
-snomed_code    = "168594001"
-snomed_display = "X-ray of clavicle"
-performed_dt   = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+00:00")</code></pre>
+      <img src="./assets/task4_procedure.png">
     </section>
 
     <section>
