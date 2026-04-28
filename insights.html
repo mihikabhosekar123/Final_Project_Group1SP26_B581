@@ -209,13 +209,7 @@ pre code {
     <span class="code">1201005</span>
   </div>
 </div>
-      <pre><code># Parent lookup: >! means immediate parent in SNOMED hierarchy
-parent_id, parent_term = get_parent_concept("59621000")
-# Returns: 38341003, "Hypertensive disorder"
 
-# Child lookup: <! means immediate child
-child_id, child_term = find_child_concept("59621000")
-# Returns: 1201005, "Benign essential hypertension"</code></pre>
       <p>Both lookups use the Hermes Terminology Server with ECL constraints, so no SNOMED codes are hardcoded — the pipeline works for any patient with any resolvable condition.</p>
       <p><strong>Challenge Faced:</strong> Not all conditions in OpenEMR have a SNOMED coding attached in the FHIR resource. We implemented logic that first checks the condition coding array, then falls back to searching Hermes by condition text constrained to the disorder hierarchy:</p>
         <img src="./assets/challenge_faced_insight_loca.png" alt="challenge Diagram">
@@ -230,8 +224,7 @@ child_id, child_term = find_child_concept("59621000")
       </div>
       <img src="./assets/icd_mapping.png" alt="challenge Diagram">
 
-   <pre>
-     # Returns: "I10", "Essential (primary) hypertension"</code></pre>
+
       <p>The mapped ICD code was then embedded directly in the HL7 v2 DG1 segment with no manual lookup required.</p>
     </section>
 
@@ -245,10 +238,7 @@ child_id, child_term = find_child_concept("59621000")
 
       <h3>No Structured Procedure Resource</h3>
       <p>The pipeline searches for procedures both by patient ID and by each encounter ID. If nothing is found, it falls back gracefully to endoscopy with a dynamic timestamp:</p>
-      <pre><code># There is a fallback when no OpenEMR procedure found
-snomed_code    = "423827005"
-snomed_display = "Endoscopy"
-performed_dt   = datetime.now(timezone.utc)</code></pre>
+
       <p><strong>Lesson Learned:</strong> Always plan for incomplete data. Defensive <code>.get()</code> with fallback values and explicit fallback logic prevents crashes and maintains pipeline continuity.</p>
     </section>
     <section>
@@ -326,10 +316,7 @@ performed_dt   = datetime.now(timezone.utc)</code></pre>
       <span class="tag">HL7 v2</span>
       <h2>HL7 v2 Interoperability</h2>
       <p>The final output of the pipeline is an HL7 v2 ADT A01 message. All fields — patient name, DOB, gender, address, and ICD-10 code — are extracted from live API calls to OpenEMR and Hermes at runtime.</p>
-      <pre><code>MSH|^~\&|OpenEMR|IUHealth|PrimaryCareEHR|IUHealth|20260425201954||ADT^A01|MSG00001|P|2.5
-PID|1||9d0432ce-07ad-42c4-953b-e448fd17d685^^^OpenEMR^MR||Smith^Emma||20120430|F|||1023 Cartwright Viaduct^^Newton^Massachusetts^02468
-PV1|1|O
-DG1|1||I10^ICD-10 Term^ICD-10-CM|Essential hypertension|20260425|A</code></pre>
+      <img src="./assets/etl_ADT.png">
       <ul>
         <li><strong>MSH:</strong> Sending system (OpenEMR), receiving system (PrimaryCareEHR), timestamp, message type ADT A01</li>
         <li><strong>PID:</strong> Patient UUID from OpenEMR, name, DOB, gender, address — all extracted from <code>GET /Patient/{id}</code></li>
