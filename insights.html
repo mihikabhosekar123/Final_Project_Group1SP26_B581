@@ -141,7 +141,7 @@ child_id, child_term = find_child_concept("59621000")
       <div class="highlight">
         <p><strong>SNOMED:</strong> 59621000 (Essential hypertension) &rarr; refset <code>447562003</code> &rarr; <strong>ICD-10-CM: I10</strong> (Essential (primary) hypertension)</p>
       </div>
-      <pre><code>def icd_lookup:
+      <pre><code>def automate_icd_lookup:
     # Step 1: get all refsets available for this concept from Hermes
     extended = get_extended_snomed(snomed_code)
     refsets = extended.get("refsets", [])
