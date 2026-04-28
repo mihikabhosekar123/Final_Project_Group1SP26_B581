@@ -55,14 +55,19 @@
     .highlight p { margin: 0; }
     footer { text-align: center; padding: 26px; background: var(--dark-blue); color: white; }
     footer p { color: white; margin: 0; }
-      img {
-    display: block;
-    margin: 20px auto;
-    max-width: 100%;
-    height: auto;
-    border-radius: 20px;
-    overflow: hidden;
-  }
+   img {
+  display: block;
+  margin: 20px auto;
+  max-width: 100%;
+  height: auto;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.small-figure {
+  max-width: 600px;
+  border-radius: 16px;
+}
   </style>
 </head>
 <body>
@@ -119,7 +124,7 @@
       <p>Our pipeline leveraged SNOMED CT's hierarchical structure to transform a single condition code into parent (broader) and child (narrower) concepts using Hermes ECL queries. This is the core of the ETL transformation step.</p>
       <div class="highlight">
         <p>
-                <img src="./assets/SNOMED_CT_CLinical_Parent_cond_child.png" alt="snomed Diagram">
+                <img src="./assets/SNOMED_CT_CLinical_Parent_cond_child.png" alt="snomed Diagram" class="small-figure>
         </p>
       </div>
       <pre><code># Parent lookup: >! means immediate parent in SNOMED hierarchy
