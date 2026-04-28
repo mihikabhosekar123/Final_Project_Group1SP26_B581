@@ -281,7 +281,6 @@ status, response = create_condition(PRIMARY_CARE_BASE_URL, target_condition)</co
         <img src="./assets/task3_observation.png" alt="searching term">
                 <img src="./assets/Real_world_blood_pressure_ob_loca_insight%20.png" alt="searching term">
 
-
 <pre># Note: OpenEMR FHIR API returns the BP panel but both component values
 # come back with dataAbsentReason. The confirmed vitals values (128/85,
 # recorded 2024-06-03) are used when the API does not return numbers.</code></pre>
@@ -319,29 +318,12 @@ status, response = create_condition(PRIMARY_CARE_BASE_URL, target_condition)</co
         <li>If no procedure found: create a Clavicle X-ray (SNOMED 168594001) with <code>datetime.now()</code> as performed date</li>
         <li>Build and POST Procedure resource to Primary Care server</li>
       </ol>
-      <pre><code>def get_procedures(patient_id):
-    # Try by patient first
-    url = f"{OPENEMR_BASE_URL}/Procedure?patient={patient_id}&_count=100"
-    data = requests.get(url, headers=get_openemr_headers(), timeout=30).json()
-    if data.get("entry"):
-        return 200, data
+        <img src="./assets/task4_procedure.png" alt="searching term">
 
-    # Fall back: search per encounter
-    enc_data = requests.get(f"{OPENEMR_BASE_URL}/Encounter?patient={patient_id}&_count=100",
-                            headers=get_openemr_headers(), timeout=30).json()
-    for entry in enc_data.get("entry", []):
-        enc_id = entry["resource"].get("id")
-        proc_data = requests.get(
-            f"{OPENEMR_BASE_URL}/Procedure?encounter=Encounter/{enc_id}&_count=100",
-            headers=get_openemr_headers(), timeout=30).json()
-        if proc_data.get("entry"):
-            return 200, proc_data
-    return 200, data
-
-# Fallback when no OpenEMR procedure exists
+<pre> # There is a fallback when no OpenEMR procedure exists
 snomed_code    = "168594001"
 snomed_display = "X-ray of clavicle"
-performed_dt   = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+00:00")</code></pre>
+performed_dt   = datetime.now(timezone.utc)</code></pre>
     </section>
 
     <section>
@@ -358,11 +340,7 @@ performed_dt   = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+00:00")<
         <li>Build ADT A01 message using hl7apy with MSH, PID, PV1, DG1 segments</li>
         <li>Save to <code>task5/adt_message.txt</code></li>
       </ol>
-      <img
-  src="images/task5_adt_message.png"
-  alt="HL7 ADT A01 message construction code"
-  style="max-width: 100%; height: auto;"
-/>
+        <img src="./assets/task5_adt_message.png" alt="searching term">
       <p>Generated HL7 v2 ADT A01 message:</p>
       <pre><code>MSH|^~\&|OpenEMR|IUHealth|PrimaryCareEHR|IUHealth|20260425201954||ADT^A01|MSG00001|P|2.5
 PID|1||9d0432ce-07ad-42c4-953b-e448fd17d685^^^OpenEMR^MR||Smith^Emma||20120430|F|||1023 Cartwright Viaduct^^Newton^Massachusetts^02468
