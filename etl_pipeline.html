@@ -124,14 +124,15 @@
 
       <h3>Extracting Patient Data with FHIR Search Parameters</h3>
       <p>We loaded the OpenEMR patient ID from the saved file, fetched the patient resource by ID, then used FHIR search parameters to demonstrate a filtered search by name, birthdate, and gender:</p>
-        <img src="./assets/extracting_data.png" alt="ETL Pipeline Workflow">
+        <img src="./assets/extracting_data.png" alt="extracting data">
 
 <p>
 Example call:
     search_patient(given="Emma", family="Smith", birthdate="2012-04-30", gender="female")</p>
 
       <p>Conditions are fetched for the patient sorted by most recent:</p>
-      <pre><code>def get_patient_conditions(patient_id):
+      <img src="./assets/fetching_data.png" alt="fetching data">
+<pre><code>def get_patient_conditions(patient_id):
     url = f"{OPENEMR_BASE_URL}/Condition"
     params = {
         "patient": patient_id,       # filter by patient
