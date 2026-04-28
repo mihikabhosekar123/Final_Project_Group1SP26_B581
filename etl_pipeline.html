@@ -163,45 +163,24 @@ Example call:
 
       <h3>SNOMED Parent Lookup (Task 1)</h3>
       <p>We use ECL constraint <code>&gt;! &lt;snomed_code&gt;</code> meaning: direct parents only.</p>
-      <img src="./assets/task1_parent_lookup.png" alt="fetching data">
+      <img src="./assets/task1_parent_lookup.png" alt="parent data">
 
-<p>Example: SNOMED 59621000 (Essential hypertension)
+<p>
+    #Example: SNOMED 59621000 (Essential hypertension)
     # Returns:  38341003 (Hypertensive disorder)</p>
 
       <h3>SNOMED Child Lookup (Task 2)</h3>
       <p>We use ECL constraint <code>&lt;! &lt;snomed_code&gt;</code> meaning: direct children only.</p>
-      <pre><code>def find_child_concept(concept_id: str) -> tuple:
-    url = f"{HERMES_BASE_URL}/search"
-    params = {"constraint": f"<! {concept_id}", "maxHits": 1}
-    response = requests.get(url, params=params, timeout=30)
-    if response.status_code != 200:
-        return None, None
-    results = response.json()
-    if results:
-        child = results[0]
-        child_id = str(child.get("conceptId", ""))
-        child_term = child.get("preferredTerm") or child.get("term", "")
-        return child_id, child_term
-    return None, None
+      <img src="./assets/task2_child_lookup.png" alt="child data">
 
-# Example: SNOMED 59621000 (Essential hypertension)
-# Returns:  1201005 (Benign essential hypertension)</code></pre>
+<p>
+    # Example: SNOMED 59621000 (Essential hypertension)
+    # Returns:  1201005 (Benign essential hypertension)</p>
 
       <h3>SNOMED Search by Condition Name (Tasks 1 &amp; 2)</h3>
       <p>If the OpenEMR condition has no SNOMED coding attached, we search Hermes by the condition text, constrained to the disorder hierarchy (<code>&lt;&lt; 64572001</code>):</p>
-      <pre><code>def search_snomed_by_term(term):
-    url = f"{HERMES_BASE_URL}/search"
-    params = {
-        "s": term,
-        "constraint": "<< 64572001",   # disorder hierarchy only
-        "maxHits": 1
-    }
-    response = requests.get(url, params=params, timeout=30)
-    results = response.json()
-    if results:
-        first = results[0]
-        return str(first["conceptId"]), first.get("preferredTerm") or first.get("term")
-    return None, None</code></pre>
+        <img src="./assets/snomed_searcht1&t2.png" alt="searching term">
+
 
       <h3>SNOMED &rarr; ICD-10 Mapping (Task 5)</h3>
       <p>ICD-10 mapping is fully automated via Hermes refsets — no ICD code is hardcoded. We first fetch the available refsets for the concept, then use one to map to ICD-10:</p>
