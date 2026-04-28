@@ -132,15 +132,6 @@ Example call:
 
       <p>Conditions are fetched for the patient sorted by most recent:</p>
       <img src="./assets/fetching_data.png" alt="fetching data">
-<pre><code>def get_patient_conditions(patient_id):
-    url = f"{OPENEMR_BASE_URL}/Condition"
-    params = {
-        "patient": patient_id,       # filter by patient
-        "_sort": "-_lastUpdated",    # newest conditions first
-        "_count": "50"               # page size
-    }
-    response = requests.get(url, headers=openemr_headers(), params=params, timeout=30)
-    return response.status_code, response.json()</code></pre>
 
       <h3>Error Handling in Extraction</h3>
       <p>Each API response status code is checked before proceeding. If not 200/201 the script prints the status and exits rather than continuing with bad data:</p>
