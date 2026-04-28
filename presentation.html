@@ -103,19 +103,8 @@
       <span class="tag">Slide 2 &mdash; FHIR &amp; ETL</span>
       <h2>Introduction to FHIR and ETL</h2>
       <p><strong>FHIR</strong> (Fast Healthcare Interoperability Resources) is a modern standard that uses REST APIs and JSON to exchange patient data between different healthcare systems. <strong>ETL</strong> (Extract, Transform, Load) is the process of moving data from one system to another while cleaning and reformatting it along the way.</p>
-      <pre><code>Step 1: EXTRACT
-   OpenEMR FHIR Server
-   Patient, Condition, Observation, Procedure
-          |
-          v
-Step 2: TRANSFORM
-   Hermes Terminology Server (SNOMED CT)
-   Navigate parent/child hierarchies + map to ICD-10-CM
-          |
-          v
-Step 3: LOAD
-   Primary Care FHIR Server
-   POST resources + generate HL7 v2 ADT message</code></pre>
+      <img src="./assets/Introduction_to_FHIR%20_ETL.png" alt="challenge Diagram">
+
     </section>
 
     <section>
