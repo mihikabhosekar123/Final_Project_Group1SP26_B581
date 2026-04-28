@@ -152,7 +152,8 @@ Example call:
 
       <h3>SNOMED Parent Lookup (Task 1)</h3>
       <p>We use ECL constraint <code>&gt;! &lt;snomed_code&gt;</code> meaning: direct parents only.</p>
-      <pre><code>def get_parent_concept(concept_id):
+      <img src="./assets/task1_parent_lookup.png" alt="fetching data">
+        <pre><code>def get_parent_concept(concept_id):
     url = f"{HERMES_BASE_URL}/search"
     params = {"constraint": f">! {concept_id}", "maxHits": 1}
     response = requests.get(url, params=params, timeout=60)
