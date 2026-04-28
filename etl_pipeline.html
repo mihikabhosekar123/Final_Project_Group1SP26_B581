@@ -201,14 +201,15 @@ Example call:
 
       <h3>Patient Resource Transformation (Task 1)</h3>
       <p>We transform the OpenEMR Patient resource to match the Primary Care dental informatics patient profile. Address fields use a fallback to handle empty strings returned by OpenEMR:</p>
-      <img src="./assets/patient_resource_transformation.png" alt="searching term">
+      <img src="./assets/patient_resource_transformation.png" alt="resource transform">
     </section>
 
     <section>
       <span class="tag">Loading</span>
       <h2>Loading</h2>
       <p>All POST requests follow the same pattern. A status of 201 confirms the resource was created. All resources include <code>meta.profile</code> so the Primary Care server can validate them against the dental informatics FHIR profiles.</p>
-      <pre><code>def create_condition(resource):
+      <img src="./assets/create_primary_condition_loading_loca.png" alt="searching term">
+        <pre><code>def create_condition(resource):
     url = f"{PRIMARY_CARE_BASE_URL}/Condition"
     headers = {
         "Accept": "application/fhir+json",
