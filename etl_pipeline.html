@@ -263,7 +263,7 @@ status, response = create_condition(PRIMARY_CARE_BASE_URL, target_condition)</co
         <li>Query <code>GET /Procedure?patient={id}</code> on OpenEMR</li>
         <li>If no results, also search by each Encounter ID for the patient</li>
         <li>If a procedure is found: extract SNOMED code, performed date, note, and performer</li>
-        <li>If no procedure found: create a Clavicle X-ray (SNOMED 168594001) with <code>datetime.now()</code> as performed date</li>
+        <li>If no procedure found: create Endoscopy (SNOMED 423827005) with <code>datetime.now()</code> as performed date</li>
         <li>Build and POST Procedure resource to Primary Care server</li>
       </ol>
       <img src="./assets/task4_procedure.png">
@@ -312,7 +312,7 @@ DG1|1||I10^ICD-10 Term^ICD-10-CM|Essential hypertension|20260425|A</code></pre>
           </tr>
           <tr style="border-bottom:1px solid #dbeafe;background:#eff6ff;">
             <td style="padding:10px 14px;color:#1f2937;">No structured FHIR Procedure resource available for patient in OpenEMR</td>
-            <td style="padding:10px 14px;color:#64748b;">Code searches by patient then per encounter; falls back to X-ray of clavicle (SNOMED 168594001) with dynamic timestamp</td>
+            <td style="padding:10px 14px;color:#64748b;">Code searches by patient then per encounter; falls back to  Endoscopy (SNOMED 423827005) with dynamic timestamp</td>
           </tr>
           <tr style="border-bottom:1px solid #dbeafe;">
             <td style="padding:10px 14px;color:#1f2937;">Conditions in OpenEMR may have no SNOMED coding attached</td>

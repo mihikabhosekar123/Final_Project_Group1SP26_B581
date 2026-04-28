@@ -223,7 +223,7 @@
       <span>Parent Condition: Hypertensive disorder — SNOMED 38341003</span>
       <span>Child Condition: Benign essential hypertension — SNOMED 1201005</span>
       <span>Blood Pressure Observation: 128/85 mmHg</span>
-      <span>Procedure: Clavicle X-ray — SNOMED 168594001</span>
+      <span>Procedure: Endoscopy — SNOMED 423827005</span>
     </div>
   </div>
 
@@ -252,7 +252,7 @@
       <p>All 17 observations for Emma Smith were retrieved. The BP panel (LOINC 85354-9) was found, but both component values were returned with <code>dataAbsentReason</code> by the OpenEMR FHIR API. We confirmed the values (128/85) from the OpenEMR vitals screen and used them to post the complete observation with interpretation H (High).</p>
 
       <h3>Task 4 — Procedure</h3>
-      <p>The pipeline queries OpenEMR for structured Procedure resources by patient and by each encounter ID. No structured procedures were found, so the code falls back to creating a Clavicle X-ray (SNOMED 168594001) with the current timestamp as the performed date and a note indicating it was a clavicle X-ray with no fractures or abnormalities detected.</p>
+      <p>The pipeline queries OpenEMR for structured Procedure resources by patient and by each encounter ID. No structured procedures were found, so the code falls back to creating Endoscopy (SNOMED 423827005) with the current timestamp as the performed date and a note indicating it was a endoscopy with no fractures or abnormalities detected.</p>
     </section>
 
     <section>

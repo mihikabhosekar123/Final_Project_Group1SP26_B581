@@ -16,14 +16,14 @@
     "coding": [
       {
         "system": "http://snomed.info/sct",
-        "code": "168594001",
-        "display": "Plain X-ray of clavicle"
+        "code": "423827005",
+        "display": "Endoscopy"
       }
     ],
-    "text": "Plain X-ray of clavicle"
+    "text": "Endoscopy"
   },
   "subject": {
-    "reference": "Patient/1184"
+    "reference": "Patient/175"
   },
   "performer": [
     {
@@ -35,7 +35,7 @@
   "recorder": {
     "reference": "Practitioner/8"
   },
-  "performedDateTime": "2026-04-26T23:49:16+00:00",
+  "performedDateTime": "2026-04-28T16:34:35+00:00",
   "followUp": [
     {
       "text": "Routine follow-up in 2 weeks"
@@ -43,7 +43,7 @@
   ],
   "note": [
     {
-      "text": "Plain X-ray of clavicle. No abnormalities detected. Procedure completed successfully."
+      "text": "Endoscopy performed. No abnormalities detected. Procedure completed successfully."
     }
   ]
 }

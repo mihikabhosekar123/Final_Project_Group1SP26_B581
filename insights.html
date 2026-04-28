@@ -159,7 +159,7 @@ pre code {
         <div class="insight-card"><h3>Test Patient</h3><p>Emma Smith (Female)</p></div>
         <div class="insight-card"><h3>Date of Birth</h3><p>April 30, 2012</p></div>
         <div class="insight-card"><h3>Primary Condition</h3><p>Essential (primary) hypertension</p></div>
-        <div class="insight-card"><h3>Procedure</h3><p>X-ray of clavicle (SNOMED: 168594001)</p></div>
+        <div class="insight-card"><h3>Procedure</h3><p> Endoscopy (SNOMED: 423827005)</p></div>
         <div class="insight-card"><h3>Blood Pressure</h3><p>128/85 mmHg (High)</p></div>
         <div class="insight-card"><h3>Total Resources</h3><p>5 FHIR resources + 1 HL7 v2 message</p></div>
       </div>
@@ -244,10 +244,10 @@ child_id, child_term = find_child_concept("59621000")
       <img src="./assets/task3_observation.png" alt="obs Diagram">
 
       <h3>No Structured Procedure Resource</h3>
-      <p>The pipeline searches for procedures both by patient ID and by each encounter ID. If nothing is found, it falls back gracefully to a Clavicle X-ray with a dynamic timestamp:</p>
+      <p>The pipeline searches for procedures both by patient ID and by each encounter ID. If nothing is found, it falls back gracefully to endoscopy with a dynamic timestamp:</p>
       <pre><code># There is a fallback when no OpenEMR procedure found
-snomed_code    = "168594001"
-snomed_display = "X-ray of clavicle"
+snomed_code    = "423827005"
+snomed_display = "Endoscopy"
 performed_dt   = datetime.now(timezone.utc)</code></pre>
       <p><strong>Lesson Learned:</strong> Always plan for incomplete data. Defensive <code>.get()</code> with fallback values and explicit fallback logic prevents crashes and maintains pipeline continuity.</p>
     </section>
@@ -309,8 +309,8 @@ performed_dt   = datetime.now(timezone.utc)</code></pre>
           <tr style="border-bottom:1px solid #dbeafe;background:#eff6ff;">
             <td style="padding:10px 14px;color:#1f2937;">Task 4</td>
             <td style="padding:10px 14px;color:#64748b;">Procedure</td>
-            <td style="padding:10px 14px;color:#64748b;">SNOMED 168594001</td>
-            <td style="padding:10px 14px;color:#64748b;">Clavicle X-ray procedure record</td>
+            <td style="padding:10px 14px;color:#64748b;">SNOMED 423827005</td>
+            <td style="padding:10px 14px;color:#64748b;">Endoscopy</td>
           </tr>
           <tr>
             <td style="padding:10px 14px;color:#1f2937;">Task 5</td>

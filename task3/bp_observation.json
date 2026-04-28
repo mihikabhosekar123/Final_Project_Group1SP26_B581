@@ -35,7 +35,7 @@
     "text": "Blood pressure systolic & diastolic"
   },
   "subject": {
-    "reference": "Patient/1184"
+    "reference": "Patient/175"
   },
   "performer": [
     {
@@ -78,11 +78,23 @@
         "text": "Systolic blood pressure"
       },
       "valueQuantity": {
-        "value": 128,
+        "value": 130,
         "unit": "mmHg",
         "system": "http://unitsofmeasure.org",
         "code": "mm[Hg]"
-      }
+      },
+      "interpretation": [
+        {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+              "code": "H",
+              "display": "High"
+            }
+          ],
+          "text": "High"
+        }
+      ]
     },
     {
       "code": {
@@ -96,11 +108,23 @@
         "text": "Diastolic blood pressure"
       },
       "valueQuantity": {
-        "value": 85,
+        "value": 90,
         "unit": "mmHg",
         "system": "http://unitsofmeasure.org",
         "code": "mm[Hg]"
-      }
+      },
+      "interpretation": [
+        {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+              "code": "H",
+              "display": "High"
+            }
+          ],
+          "text": "High"
+        }
+      ]
     }
   ]
 }
