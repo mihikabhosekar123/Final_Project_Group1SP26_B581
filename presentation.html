@@ -60,6 +60,50 @@
     .step-card p { color: var(--muted); font-size: 0.9rem; margin: 0; }
     footer { text-align: center; padding: 26px; background: var(--dark-blue); color: white; }
     footer p { color: white; margin: 0; }
+
+     img {
+  display: block;
+  margin: 20px auto;
+  max-width: 100%;
+  height: auto;
+  border-radius: 20px;
+  overflow: hidden;
+}
+    .resource-box {
+  background: #eff6ff;
+  border-left: 5px solid var(--blue);
+  border-radius: 16px;
+  padding: 24px;
+  margin: 24px 0;
+}
+
+.resource-box h3 {
+  color: var(--dark-blue);
+  font-size: 1.25rem;
+  margin: 0 0 14px;
+}
+
+.resource-list {
+  display: grid;
+  gap: 10px;
+}
+
+.resource-list span {
+  background: white;
+  border: 1px solid var(--light-blue);
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.resource-box code {
+  background: white;
+  color: var(--blue);
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
   </style>
 </head>
 <body>
@@ -103,19 +147,8 @@
       <span class="tag">Slide 2 &mdash; FHIR &amp; ETL</span>
       <h2>Introduction to FHIR and ETL</h2>
       <p><strong>FHIR</strong> (Fast Healthcare Interoperability Resources) is a modern standard that uses REST APIs and JSON to exchange patient data between different healthcare systems. <strong>ETL</strong> (Extract, Transform, Load) is the process of moving data from one system to another while cleaning and reformatting it along the way.</p>
-      <pre><code>Step 1: EXTRACT
-   OpenEMR FHIR Server
-   Patient, Condition, Observation, Procedure
-          |
-          v
-Step 2: TRANSFORM
-   Hermes Terminology Server (SNOMED CT)
-   Navigate parent/child hierarchies + map to ICD-10-CM
-          |
-          v
-Step 3: LOAD
-   Primary Care FHIR Server
-   POST resources + generate HL7 v2 ADT message</code></pre>
+      <img src="./assets/Introduction_to_FHIR%20_ETL.png" alt="challenge Diagram">
+
     </section>
 
     <section>
@@ -184,20 +217,30 @@ Step 3: LOAD
       <h2>Loading &mdash; Primary Care FHIR Server</h2>
       <p>Each FHIR resource (Patient, Condition, Observation, Procedure) is POSTed to the Primary Care server. All resources include the dental informatics FHIR profile in <code>meta.profile</code> so they can be validated against the profile's constraints.</p>
       <div class="slide">
-        <h3>Resources created on Primary Care FHIR server:</h3>
-        <p>
-          Patient (ID 1055) &mdash;
-          Parent Condition (Hypertensive disorder, 38341003) &mdash;
-          Child Condition (Benign essential hypertension, 1201005) &mdash;
-          Blood Pressure Observation (128/85 mmHg) &mdash;
-          Clavicle X-ray Procedure (SNOMED 168594001)
-        </p>
-      </div>
-      <div class="slide">
-        <h3>Validation (separate step):</h3>
-        <p>Resources from Tasks 1 and 2 are validated using <code>task1/Validate_resources.py</code> and <code>task2/validation.py</code>. Each script fetches the created resource from the Primary Care server by ID and calls <code>POST /&#123;resource&#125;/$validate</code> with the dental informatics profile URL set in <code>meta.profile</code>.</p>
-      </div>
-    </section>
+        <div class="resource-box">
+  <h3>Resources Created on the Primary Care FHIR Server</h3>
+
+  <div class="resource-list">
+    <span>Patient ID: 1055</span>
+    <span>Parent Condition: Hypertensive disorder — SNOMED 38341003</span>
+    <span>Child Condition: Benign essential hypertension — SNOMED 1201005</span>
+    <span>Blood Pressure Observation: 128/85 mmHg</span>
+    <span>Procedure: Clavicle X-ray — SNOMED 168594001</span>
+  </div>
+</div>
+
+<div class="resource-box">
+  <h3>Validation Step</h3>
+
+  <p>
+    Resources from Tasks 1 and 2 were validated using separate validation scripts:
+    <code>task1/validate_resources.py</code> and <code>task2/validation.py</code>.
+    Each script retrieves the created resource from the Primary Care FHIR server by ID
+    and submits it to the FHIR validation endpoint using
+    <code>POST /{resource}/$validate</code>. The dental informatics profile URL is included
+    in <code>meta.profile</code>.
+  </p>
+</div>
 
     <section>
       <span class="tag">Slide 5 &mdash; Task Details</span>

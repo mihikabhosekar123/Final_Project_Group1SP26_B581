@@ -55,6 +55,68 @@
     .highlight p { margin: 0; }
     footer { text-align: center; padding: 26px; background: var(--dark-blue); color: white; }
     footer p { color: white; margin: 0; }
+   img {
+  display: block;
+  margin: 20px auto;
+  max-width: 100%;
+  height: auto;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.snomed-box {
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  max-width: 600px;
+  margin: 20px auto;
+}
+
+.snomed-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #2563eb;
+  color: white;
+  padding: 12px 16px;
+  border-radius: 10px;
+  margin: 10px 0;
+  font-size: 0.95rem;
+}
+
+.snomed-row .label {
+  font-weight: 600;
+}
+
+.snomed-row .text {
+  flex: 1;
+  text-align: center;
+}
+
+.snomed-row .code {
+  background: white;
+  color: #2563eb;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+.arrow {
+  font-size: 20px;
+  color: #2563eb;
+  margin: 5px 0;
+}
+    .snomed-box p {
+  color: var(--text);
+}
+
+.snomed-box .arrow {
+  text-align: center;
+  font-size: 1.4rem;
+  font-weight: bold;
+  color: var(--blue);
+}
   </style>
 </head>
 <body>
@@ -87,23 +149,21 @@
         <div class="insight-card"><h3>Total Resources</h3><p>5 FHIR resources + 1 HL7 v2 message</p></div>
       </div>
     </section>
+<section>
+  <span class="tag">Figure 1</span>
+  <h2>ETL Pipeline Workflow</h2>
 
+  <img src="./assets/ETL%20Pipeline_Overview_Insight.png" alt="ETL Pipeline Workflow">
+
+  <p class="figure-caption">
+    <strong>Figure 1:</strong> This diagram illustrates the end-to-end ETL workflow developed by our team, highlighting data extraction from OpenEMR, terminology-driven transformation via Hermes, and final data loading into the Primary Care FHIR server. Each task builds upon the previous step, forming a sequential and dependent pipeline.
+  </p>
+</section>
     <section>
       <span class="tag">Key Insight 1</span>
       <h2>FHIR Search Parameters Enable Efficient Data Retrieval</h2>
       <p>We used FHIR search parameters to filter and retrieve specific patient data from OpenEMR rather than pulling all patients and filtering in Python. This approach returned only the relevant record (Emma Smith) efficiently.</p>
-      <pre><code># Search with name, birthdate, and gender parameters
-status, bundle = search_patient(given="Emma", family="Smith",
-                                birthdate="2012-04-30", gender="female")
-
-# Conditions with sort and count parameters
-params = {
-    "patient": patient_id,
-    "_sort": "-_lastUpdated",   # newest first
-    "_count": "50"
-}
-response = requests.get(f"{OPENEMR_BASE_URL}/Condition", params=params,
-                        headers=openemr_headers(), timeout=30)</code></pre>
+      <img src="./assets/enable.png" alt="enable Diagram">
       <p><strong>Lesson Learned:</strong> FHIR search parameters are essential for building scalable ETL pipelines. Sorting by <code>_lastUpdated</code> ensures we always get the most clinically relevant conditions first.</p>
     </section>
 
@@ -111,15 +171,29 @@ response = requests.get(f"{OPENEMR_BASE_URL}/Condition", params=params,
       <span class="tag">Key Insight 2</span>
       <h2>SNOMED CT Hierarchy Enables Clinical Data Transformation</h2>
       <p>Our pipeline leveraged SNOMED CT's hierarchical structure to transform a single condition code into parent (broader) and child (narrower) concepts using Hermes ECL queries. This is the core of the ETL transformation step.</p>
-      <div class="highlight">
-        <p>
-          <strong>Parent:</strong> Hypertensive disorder &mdash; <code>38341003</code> (Task 1)<br/>
-          &nbsp;&nbsp;&nbsp;&nbsp;&darr;<br/>
-          <strong>Condition:</strong> Essential (primary) hypertension &mdash; <code>59621000</code><br/>
-          &nbsp;&nbsp;&nbsp;&nbsp;&darr;<br/>
-          <strong>Child:</strong> Benign essential hypertension &mdash; <code>1201005</code> (Task 2)
-        </p>
-      </div>
+    <div class="snomed-box">
+  <div class="snomed-row">
+    <span class="label">(Task 1) Parent</span>
+    <span class="text">Hypertensive disorder</span>
+    <span class="code">38341003</span>
+  </div>
+
+  <div class="arrow">&darr;</div>
+
+  <div class="snomed-row">
+    <span class="label">Condition</span>
+    <span class="text">Essential (primary) hypertension</span>
+    <span class="code">59621000</span>
+  </div>
+
+  <div class="arrow">&darr;</div>
+
+  <div class="snomed-row">
+    <span class="label">(Task 2) Child</span>
+    <span class="text">Benign essential hypertension</span>
+    <span class="code">1201005</span>
+  </div>
+</div>
       <pre><code># Parent lookup: >! means immediate parent in SNOMED hierarchy
 parent_id, parent_term = get_parent_concept("59621000")
 # Returns: 38341003, "Hypertensive disorder"
@@ -129,14 +203,8 @@ child_id, child_term = find_child_concept("59621000")
 # Returns: 1201005, "Benign essential hypertension"</code></pre>
       <p>Both lookups use the Hermes Terminology Server with ECL constraints, so no SNOMED codes are hardcoded — the pipeline works for any patient with any resolvable condition.</p>
       <p><strong>Challenge Faced:</strong> Not all conditions in OpenEMR have a SNOMED coding attached in the FHIR resource. We implemented logic that first checks the condition coding array, then falls back to searching Hermes by condition text constrained to the disorder hierarchy:</p>
-      <pre><code>params = {
-    "s": condition_text,
-    "constraint": "<< 64572001",   # disorder hierarchy only
-    "maxHits": 1
-}
-response = requests.get(f"{HERMES_BASE_URL}/search", params=params, timeout=30)</code></pre>
-      <p><strong>Lesson Learned:</strong> Terminology servers like Hermes are critical for navigating medical code systems and enabling semantic interoperability when source data is incomplete.</p>
-    </section>
+        <img src="./assets/challenge_faced_insight_loca.png" alt="challenge Diagram">
+</section>
 
     <section>
       <span class="tag">Key Insight 3</span>
@@ -145,7 +213,7 @@ response = requests.get(f"{HERMES_BASE_URL}/search", params=params, timeout=30)<
       <div class="highlight">
         <p><strong>SNOMED:</strong> 59621000 (Essential hypertension) &rarr; refset <code>447562003</code> &rarr; <strong>ICD-10-CM: I10</strong> (Essential (primary) hypertension)</p>
       </div>
-      <pre><code>def automate_icd_lookup(snomed_code):
+      <pre><code>def automate_icd_lookup:
     # Step 1: get all refsets available for this concept from Hermes
     extended = get_extended_snomed(snomed_code)
     refsets = extended.get("refsets", [])
@@ -164,43 +232,42 @@ response = requests.get(f"{HERMES_BASE_URL}/search", params=params, timeout=30)<
       <p>Real-world healthcare FHIR servers do not always return fully populated resources.</p>
       <h3>Blood Pressure Observation</h3>
       <p>The OpenEMR FHIR API returned the Blood Pressure panel (LOINC 85354-9) but both component values came back with <code>dataAbsentReason</code> — the API acknowledges the values exist but does not expose them. Our code handles this gracefully:</p>
-      <pre><code>def extract_bp_values(observation):
-    systolic, diastolic = None, None
-    for comp in observation.get("component", []):
-        code = comp.get("code", {}).get("coding", [{}])[0].get("code")
-        value = comp.get("valueQuantity", {}).get("value")  # None if dataAbsentReason
-        if code == "8480-6":   systolic = value
-        elif code == "8462-4": diastolic = value
-    return systolic, diastolic, observation.get("effectiveDateTime")
-
-# If either is None, use the confirmed vitals values from the OpenEMR screen
-if systolic is None or diastolic is None:
-    systolic, diastolic = 128, 85
-    effective_dt = "2024-06-03T09:20:43+00:00"</code></pre>
-
-
+      <img src="./assets/task3_observation.png" alt="obs Diagram">
 
       <h3>No Structured Procedure Resource</h3>
       <p>The pipeline searches for procedures both by patient ID and by each encounter ID. If nothing is found, it falls back gracefully to a Clavicle X-ray with a dynamic timestamp:</p>
       <pre><code># Fallback when no OpenEMR procedure found
 snomed_code    = "168594001"
 snomed_display = "X-ray of clavicle"
-performed_dt   = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+00:00")</code></pre>
+performed_dt   = datetime.now(timezone.utc)</code></pre>
       <p><strong>Lesson Learned:</strong> Always plan for incomplete data. Defensive <code>.get()</code> with fallback values and explicit fallback logic prevents crashes and maintains pipeline continuity.</p>
     </section>
     <section>
-      <span class="tag">Key Insight 5</span>
-      <h2>Vital Sign Trend Insight</h2>
-      <p>Although only a single snapshot is shown, the pattern across Emma’s vital signs suggests a stable acute condition with emerging chronic trends. Blood Pressure (128/85) and Pulse (96 bpm) are both at the higher end of normal → this indicates a consistent upward cardiovascular trend rather than a sudden spike. BMI (27) supports this pattern, pointing toward a long-term metabolic influence on blood pressure. In contrast, Respiration (14), Temperature (37°C), and Oxygen Saturation (96%) remain within normal ranges → showing no signs of acute deterioration or infection.
-      <p>Trend Interpretation:
-        The patient’s vitals reflect a gradual shift toward cardiovascular risk (chronic trend) while maintaining short-term physiological stability (no acute trend).</p>
-        <img src="./assets/vital_sign.png" alt="Vitals Diagram" class="vitals-img">
-    </section>
+  <span class="tag">Key Insight 5</span>
+  <h2>Vital Sign Trend Insight</h2>
+
+  <p>
+    Although only a single snapshot is shown, the pattern across Emma’s vital signs suggests a stable acute condition with emerging chronic trends. Blood Pressure (128/85) and Pulse (96 bpm) are both at the higher end of normal → this indicates a consistent upward cardiovascular trend rather than a sudden spike. BMI (27) supports this pattern, pointing toward a long-term metabolic influence on blood pressure. In contrast, Respiration (14), Temperature (37°C), and Oxygen Saturation (96%) remain within normal ranges → showing no signs of acute deterioration or infection.
+  </p>
+
+  <p>
+    <strong>Trend Interpretation:</strong>
+    The patient’s vitals reflect a gradual shift toward cardiovascular risk (chronic trend) while maintaining short-term physiological stability (no acute trend).
+  </p>
+
+  <img src="./assets/vital_sign.png" alt="Vitals Diagram">
+        <p class="figure-caption">
+  <strong>Figure 2:</strong> Patient vital sign distribution showing elevated blood pressure (128/85 mmHg) and pulse (96 bpm) relative to other measurements. While most vital signs remain within normal ranges, the pattern highlights a potential upward cardiovascular trend consistent with early chronic risk.
+</p>
+</section>
     <section>
       <span class="tag">Task Dependencies</span>
       <h2>Task Distribution and Dependencies</h2>
       <p>All five tasks are designed to chain together. Task 1 creates the foundation that all subsequent tasks depend on. IDs and SNOMED codes are saved to a shared output file to avoid redundant API calls:</p>
-      <img src="./assets/tasks.png" alt="tasks" class="tasks-img">
+      <img src="./assets/Task_Distribution_percentage_.png" alt="Tasks Diagram">
+         <p class="figure-caption">
+    <strong>Figure 3:</strong> Tasks 2–5 load previously saved data at startup, eliminating the need for repeated OpenEMR patient lookups and improving overall pipeline efficiency.
+  </p>
       <p>Tasks 2–5 load from this file at startup — no repeated OpenEMR patient lookups needed.</p>
       <table style="width:100%;border-collapse:collapse;margin-top:16px;">
         <thead>
