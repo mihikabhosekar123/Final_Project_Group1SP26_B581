@@ -41,7 +41,7 @@ All three URLs are centralised in `credentials.py`.
 
 ## Requirements
 
-- Python 3.10 or newer
+- Python 3.12 
 - `pip install -r requirements.txt`
 
 Dependencies: `requests`, `hl7apy`, `python-dotenv`.
@@ -93,27 +93,12 @@ python task2/validation.py
 # Task 3: load a Blood Pressure Observation.
 python task3/task3.py
 
-# Task 4: load a Procedure (Colonoscopy).
+# Task 4: load a Procedure (endoscopy).
 python task4/task4.py
 
 # Task 5: generate the HL7 v2 ADT_A01 message; saved to task5/data/hl7_output.txt.
 python task5/task5.py
 ```
 
----
 
-## What is NOT committed (gitignored)
 
-- `.venv/`, `.idea/`, `__pycache__/`
-- `src/data/access_token.json`, `src/data/client_id.txt`, `src/data/client_secret.txt`, `src/data/url_from_browser.txt`
-- `src/data/new_primary_care_patient_id.txt`
-- `task5/data/hl7_output.txt`
-- `.env`
-
-See `.gitignore` for the full list.
-
----
-
-## Team contributions
-
-Detailed roles and individual contributions are on the [Team page](docs/team.md) of the project website.
