@@ -121,7 +121,7 @@ def build_procedure(patient_id, extracted=None):
         recorder_ref = extracted.get("recorder") or {"reference": "Practitioner/8"}
         note_text = extracted.get("note") or f"Procedure fetched from OpenEMR: {snomed_display}."
     else:
-        # default clavicle X-ray
+        # default endoscopy
         snomed_code = "423827005"
         snomed_display = "Endoscopy"
         performed_dt = now
@@ -224,8 +224,8 @@ if __name__ == "__main__":
         print(f"  SNOMED [{extracted['snomed_code']}] {extracted['snomed_display']}")
         print(f"  Performed: {extracted['performed']}")
     else:
-        print("\nNo procedure found in OpenEMR. Creating a new Clavicle X-ray for the patient.")
-        print("  SNOMED [168594001] X-ray of clavicle")
+        print("\nNo procedure found in OpenEMR. Creating a new procedure for the patient.")
+        print("  SNOMED 423827005 Endoscopy")
 
     procedure = build_procedure(primary_patient_id, extracted)
 
