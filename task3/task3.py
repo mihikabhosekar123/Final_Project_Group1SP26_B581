@@ -1,4 +1,4 @@
-# Task 3
+
 import json
 import requests
 from datetime import datetime, timezone
