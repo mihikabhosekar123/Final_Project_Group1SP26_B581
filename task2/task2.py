@@ -1,4 +1,3 @@
-
 from typing import Dict, Any
 from datetime import date
 import requests
