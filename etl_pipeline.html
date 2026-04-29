@@ -290,7 +290,7 @@
         <tbody>
           <tr style="border-bottom:1px solid #dbeafe;">
             <td style="padding:10px 14px;color:#1f2937;">BP observation exists in OpenEMR but component values return <code>dataAbsentReason</code> via FHIR API</td>
-            <td style="padding:10px 14px;color:#64748b;">Code attempts to extract values first; confirmed values (128/85) sourced from OpenEMR vitals screen are used as fallback</td>
+            <td style="padding:10px 14px;color:#64748b;">Code attempts to extract values first; confirmed values (130/90) sourced from OpenEMR vitals screen are used as fallback</td>
           </tr>
           <tr style="border-bottom:1px solid #dbeafe;background:#eff6ff;">
             <td style="padding:10px 14px;color:#1f2937;">No structured FHIR Procedure resource available for patient in OpenEMR</td>
@@ -298,7 +298,7 @@
           </tr>
           <tr style="border-bottom:1px solid #dbeafe;">
             <td style="padding:10px 14px;color:#1f2937;">Conditions in OpenEMR may have no SNOMED coding attached</td>
-            <td style="padding:10px 14px;color:#64748b;">Hermes is queried by condition text constrained to disorder hierarchy (<code>&lt;&lt; 64572001</code>) to resolve a SNOMED code</td>
+            <td style="padding:10px 14px;color:#64748b;">Hermes is queried by condition text constrained to disorder hierarchy to resolve a SNOMED code</td>
           </tr>
           <tr style="border-bottom:1px solid #dbeafe;background:#eff6ff;">
             <td style="padding:10px 14px;color:#1f2937;">OpenEMR address fields sometimes return empty strings</td>
@@ -329,7 +329,7 @@
   </main>
 
   <footer>
-    <p>B581 Health Information Standards &mdash; Indiana University Indianapolis &mdash; Spring 2026</p>
+    <p>B581 Health Information Standards Indiana University Indianapolis Spring 2026</p>
   </footer>
 
 </body>
