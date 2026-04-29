@@ -1,4 +1,4 @@
-# Task 2 Validation
+
 import requests
 import json
 from pathlib import Path
