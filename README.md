@@ -71,7 +71,7 @@ python src/refresh_token.py
 
 ---
 
-## Running the ETL tasks
+## Running the ETL tasks:
 
 **Order matters: Task 1 must run first** because it creates the Primary Care Patient and writes its ID to `src/data/new_primary_care_patient_id.txt`. Tasks 2-5 read that file.
 
