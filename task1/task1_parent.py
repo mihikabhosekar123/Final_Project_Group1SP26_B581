@@ -1,4 +1,3 @@
-# Task 1  Code
 from typing import Dict, Any
 from pathlib import Path
 from datetime import date

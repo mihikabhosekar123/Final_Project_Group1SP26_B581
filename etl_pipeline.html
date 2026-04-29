@@ -46,6 +46,27 @@
     }
     footer { text-align: center; padding: 26px; background: var(--dark-blue); color: white; }
     footer p { color: white; margin: 0; }
+
+
+    img {
+  display: block;
+  margin: 20px auto;
+  max-width: 100%;
+  height: auto;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+      pre {
+  background: #1e293b;
+  color: #e2e8f0;
+  border-radius: 6px;
+  padding: 18px 20px;
+  overflow-x: auto;
+  margin: 14px 0;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
   </style>
 </head>
 <body>
@@ -110,7 +131,7 @@
       <h2>Extraction</h2>
 
       <h3>Authentication &amp; Authorization</h3>
-      <p>All extraction calls to OpenEMR use a Bearer token stored in <code>src/data/access_token.json</code>. The token is loaded at runtime — never hardcoded. A separate refresh script (<code>src/refresh_token.py</code>) must be run before each session since tokens expire hourly.</p>
+      <p>All extraction calls to OpenEMR use a Bearer token stored in <code>src/data/access_token.json</code>. The token is loaded at runtime, never hardcoded. A separate refresh script (<code>src/refresh_token.py</code>) must be run before each session since tokens expire hourly.</p>
       <img src="./assets/loading_data.png" alt="loading_data Diagram" class="loading_data-img">
 
       <h3>Extracting Patient Data with FHIR Search Parameters</h3>
@@ -150,7 +171,7 @@
       <img src="./assets/snomed_searcht1&t2.png" >
 
       <h3>SNOMED &rarr; ICD-10 Mapping (Task 5)</h3>
-      <p>ICD-10 mapping is fully automated via Hermes refsets — no ICD code is hardcoded. We first fetch the available refsets for the concept, then use one to map to ICD-10:</p>
+      <p>ICD-10 mapping is fully automated via Hermes refsets, no ICD code is hardcoded. We first fetch the available refsets for the concept, then use one to map to ICD-10:</p>
       <img src="./assets/icd_mapping.png">
 
       <h3>Patient Resource Transformation (Task 1)</h3>
@@ -178,20 +199,13 @@
         <li>Fetch the full Patient resource by ID from OpenEMR</li>
         <li>Demonstrate FHIR search parameters: search patient by name, birthdate, gender</li>
         <li>Fetch all conditions for the patient (<code>_sort=-_lastUpdated</code>, <code>_count=50</code>)</li>
-        <li>Select the condition with a SNOMED coding — prefer chronic conditions (Essential Hypertension, Diabetes, etc.); fall back to Hermes search by condition text</li>
+        <li>Select the condition with a SNOMED coding, prefer chronic conditions (Essential Hypertension, Diabetes, etc.); fall back to Hermes search by condition text</li>
         <li>Query Hermes ECL <code>&gt;! {snomed_code}</code> to get the immediate parent concept</li>
         <li>Build and POST Patient to Primary Care server</li>
         <li>Build and POST parent Condition to Primary Care server</li>
         <li>Save IDs and SNOMED codes to <code>data/task1_parent_output.txt</code></li>
       </ol>
-      <pre><code># Step 6: Get parent concept via Hermes ECL
-parent_id, parent_term = get_parent_concept(snomed_id)
-# snomed_id = 59621000 (Essential hypertension)
-# parent_id = 38341003, parent_term = "Hypertensive disorder"
-
-# Step 7-8: Create resources on Primary Care server
-primary_patient_id = create_primary_patient(patient_resource)
-create_primary_condition(primary_patient_id, parent_id, parent_term)</code></pre>
+      <img src="./assets/etl%20task%201%20result.png">
     </section>
 
     <section>
@@ -207,14 +221,7 @@ create_primary_condition(primary_patient_id, parent_id, parent_term)</code></pre
         <li>Query Hermes ECL <code>&lt;! {concept_id}</code> to get the immediate child concept</li>
         <li>Build and POST child Condition to Primary Care server using Primary Care patient ID from Task 1</li>
       </ol>
-      <pre><code># Step 5: Find child concept
-child_id, child_term = find_child_concept(concept_id)
-# concept_id = 59621000 (Essential hypertension)
-# child_id   = 1201005, child_term = "Benign essential hypertension"
-
-# Step 6: Post child condition
-target_condition = build_target_condition(primary_care_patient_id, child_term, snomed_id=child_id)
-status, response = create_condition(PRIMARY_CARE_BASE_URL, target_condition)</code></pre>
+      <img src="./assets/etl_task_2_result.png">
     </section>
 
     <section>
@@ -233,24 +240,7 @@ status, response = create_condition(PRIMARY_CARE_BASE_URL, target_condition)</co
       <img src="./assets/task3_observation.png">
       <img src="./assets/Task3_extract_bp.png">
       <p>The Observation resource posted to Primary Care includes both components, body site, and clinical interpretation:</p>
-      <pre><code>"bodySite": {
-    "coding": [{"system": "http://snomed.info/sct",
-                "code": "368209003", "display": "Right arm"}]
-},
-"interpretation": [
-    {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
-                 "code": "H", "display": "High"}]}
-],
-"component": [
-    {"code": {"coding": [{"system": "http://loinc.org", "code": "8480-6",
-                           "display": "Systolic blood pressure"}]},
-     "valueQuantity": {"value": 128, "unit": "mmHg",
-                       "system": "http://unitsofmeasure.org", "code": "mm[Hg]"}},
-    {"code": {"coding": [{"system": "http://loinc.org", "code": "8462-4",
-                           "display": "Diastolic blood pressure"}]},
-     "valueQuantity": {"value": 85, "unit": "mmHg",
-                       "system": "http://unitsofmeasure.org", "code": "mm[Hg]"}}
-]</code></pre>
+      <img src="./assets/etl%20Task%203%20.png" alt="etl%20Task%203%20 Diagram" class="etl%20Task%203%20-img">
     </section>
 
     <section>
@@ -283,16 +273,8 @@ status, response = create_condition(PRIMARY_CARE_BASE_URL, target_condition)</co
         <li>Build ADT A01 message using hl7apy with MSH, PID, PV1, DG1 segments</li>
         <li>Save to <code>task5/adt_message.txt</code></li>
       </ol>
-      <img
-  src="images/task5_adt_message.png"
-  alt="HL7 ADT A01 message construction code"
-  style="max-width: 100%; height: auto;"
-/>
-      <p>Generated HL7 v2 ADT A01 message:</p>
-      <pre><code>MSH|^~\&|OpenEMR|IUHealth|PrimaryCareEHR|IUHealth|20260425201954||ADT^A01|MSG00001|P|2.5
-PID|1||9d0432ce-07ad-42c4-953b-e448fd17d685^^^OpenEMR^MR||Smith^Emma||20120430|F|||1023 Cartwright Viaduct^^Newton^Massachusetts^02468
-PV1|1|O
-DG1|1||I10^ICD-10 Term^ICD-10-CM|Essential hypertension|20260425|A</code></pre>
+      <img src="./assets/etl_ADT.png">
+
     </section>
 
     <section>
@@ -337,7 +319,7 @@ DG1|1||I10^ICD-10 Term^ICD-10-CM|Essential hypertension|20260425|A</code></pre>
       <ul>
         <li>Complex interoperability across multiple FHIR systems using standardized search parameters</li>
         <li>Use of SNOMED CT ECL for dynamic clinical terminology navigation (parent and child concepts)</li>
-        <li>Fully automated ICD-10 mapping via Hermes refsets — no diagnosis codes hardcoded</li>
+        <li>Fully automated ICD-10 mapping via Hermes refsets, no diagnosis codes hardcoded</li>
         <li>Transformation from FHIR R4 JSON &rarr; HL7 v2 ADT format for legacy system interoperability</li>
         <li>Robust task chaining: IDs and codes saved between tasks to avoid redundant API calls</li>
         <li>Secure credential management: Bearer token loaded from file at runtime, never embedded in source code</li>
