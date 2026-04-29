@@ -120,7 +120,7 @@ def get_snomed_condition(conditions_bundle):
 
 
 def find_patient_with_snomed_condition():
-    # Step 1: Load the OpenEMR patient ID from the saved file
+    # Step 1: Load OpenEMR patient ID from the saved file
     openemr_patient_id = load_openemr_patient_id()
     print("OpenEMR patient ID loaded from file:", openemr_patient_id)
     # Step 2: Fetch the patient resource by ID to extract name, DOB, gender
