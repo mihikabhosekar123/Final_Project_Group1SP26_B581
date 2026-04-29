@@ -107,7 +107,7 @@
 
   <header>
     <h1>About / Presentation</h1>
-    <p>B581 Health Information Standards Final Project &mdash; Spring 2026 &mdash; OpenEMR to Primary Care EHR with HL7 v2 Interoperability</p>
+    <p>B581 Health Information Standards Final Project &mdash Spring 2026 OpenEMR to Primary Care EHR with HL7 v2 Interoperability</p>
   </header>
 
   <nav>
@@ -121,7 +121,7 @@
   <main>
 
     <section>
-      <span class="tag">Slide 1 &mdash; Team</span>
+      <span class="tag">Slide 1- Team</span>
       <h2>Healthcare Data Integration Using FHIR ETL Pipeline</h2>
       <p>We are a collaborative three-member team working together to design and implement a complete ETL pipeline for healthcare interoperability. Our project demonstrates the movement of patient data from OpenEMR to a Primary Care EHR system while maintaining accuracy, structure, and clinical meaning.</p>
       <div class="step-grid">
@@ -141,9 +141,9 @@
     </section>
 
     <section>
-      <span class="tag">Slide 2 &mdash; FHIR &amp; ETL</span>
+      <span class="tag">Slide 2 - FHIR &amp; ETL</span>
       <h2>Introduction to FHIR and ETL</h2>
-      <p><strong>FHIR</strong> (Fast Healthcare Interoperability Resources) is a modern standard that uses REST APIs and JSON to exchange patient data between different healthcare systems. <strong>ETL</strong> (Extract, Transform, Load) is the process of moving data from one system to another while cleaning and reformatting it along the way.</p>
+      <p><strong>FHIR</strong> (Fast Healthcare Interoperability Resources) is a modern standard that uses RESTful APIs and JSON to exchange patient data between different healthcare systems. <strong>ETL</strong> (Extract, Transform, Load) is the process of moving data from one system to another while cleaning and reformatting it along the way.</p>
       <img src="./assets/Introduction_to_FHIR%20_ETL.png" alt="challenge Diagram">
 
     </section>
@@ -152,13 +152,13 @@
       <span class="tag">Introduction</span>
       <h2>About This Project</h2>
       <p>This project was completed as the final deliverable for B581 Health Information Standards at Indiana University Indianapolis, Spring 2026. The project goal was to design and implement a complete ETL pipeline that moves patient data between FHIR-compliant healthcare systems using Python.</p>
-      <p>The pipeline integrates multiple healthcare standards including FHIR R4, SNOMED CT, ICD-10-CM, and HL7 v2 to demonstrate interoperability in a real-world scenario.</p>
+      <p>The pipeline integrates multiple healthcare standards including FHIR , SNOMED CT, ICD-10-CM, and HL7 v2 to demonstrate interoperability in a real-world scenario.</p>
       <ul>
-        <li><strong>Course:</strong> B581 Health Information Standards &mdash; Spring 2026</li>
+        <li><strong>Course:</strong> B581 Health Information Standards - Spring 2026</li>
         <li><strong>Institution:</strong> Indiana University Indianapolis</li>
         <li><strong>Team:</strong> Damaris Adeniji, Mihika Bhosekar, Reshma Parchuri</li>
-        <li><strong>Language:</strong> Python 3</li>
-        <li><strong>Standards:</strong> FHIR R4, SNOMED CT, ICD-10-CM, HL7 v2 (ADT A01)</li>
+        <li><strong>Language:</strong> Python 3.12</li>
+        <li><strong>Standards:</strong> FHIR , SNOMED CT, ICD-10-CM, HL7 v2 (ADT A01)</li>
       </ul>
     </section>
 
@@ -187,8 +187,8 @@
     </section>
 
     <section>
-      <span class="tag">Slide 3 &mdash; Extraction</span>
-      <h2>Extraction &mdash; OpenEMR FHIR</h2>
+      <span class="tag">Slide 3 - Extraction</span>
+      <h2>Extraction - OpenEMR FHIR</h2>
       <p>The first step in the pipeline is authentication and patient retrieval from OpenEMR. The OAuth2 access token is loaded from a local file (refreshed hourly). We use FHIR search parameters to locate the correct patient record.</p>
       <div class="slide">
         <h3>Patient Search</h3>
@@ -198,9 +198,9 @@
     </section>
 
     <section>
-      <span class="tag">Slide 4 &mdash; Transformation</span>
-      <h2>Transformation &mdash; SNOMED CT and Hermes</h2>
-      <p>We used the Hermes Terminology Server to navigate the SNOMED CT hierarchy around the patient's primary diagnosis. This is done programmatically &mdash; no SNOMED codes are hardcoded in the final pipeline.</p>
+      <span class="tag">Slide 4  Transformation</span>
+      <h2>Transformation  SNOMED CT and Hermes</h2>
+      <p>We used the Hermes Terminology Server to navigate the SNOMED CT hierarchy around the patient's primary diagnosis. This is done programmatically  no SNOMED codes are hardcoded in the final pipeline.</p>
       <ul>
         <li><strong>Source concept:</strong> Essential (primary) hypertension: SNOMED 59621000</li>
         <li><strong>Parent (via ECL &gt;!):</strong> Hypertensive disorder: SNOMED 38341003 → used in Task 1</li>
@@ -210,8 +210,8 @@
     </section>
 
     <section>
-      <span class="tag">Slide 5 &mdash; Loading</span>
-      <h2>Loading &mdash; Primary Care FHIR Server</h2>
+      <span class="tag">Slide 5  Loading</span>
+      <h2>Loading  Primary Care FHIR Server</h2>
       <p>Each FHIR resource (Patient, Condition, Observation, Procedure) is POSTed to the Primary Care server. All resources include the dental informatics FHIR profile in <code>meta.profile</code> so they can be validated against the profile's constraints.</p>
       <div class="slide">
 
@@ -246,19 +246,19 @@
     </section>
 
     <section>
-      <span class="tag">Slide 5 &mdash; Task Details</span>
+      <span class="tag">Slide 5  Task Details</span>
       <h2>Task Demonstrations</h2>
       <h3>Task 3: Blood Pressure Observation</h3>
-      <p>All 17 observations for Emma Smith were retrieved. The BP panel (LOINC 85354-9) was found, but both component values were returned with <code>dataAbsentReason</code> by the OpenEMR FHIR API. We confirmed the values (128/85) from the OpenEMR vitals screen and used them to post the complete observation with interpretation H (High).</p>
+      <p>All 17 observations for Emma Smith were retrieved. The BP panel (LOINC 85354-9) was found, but both component values were returned with <code>dataAbsentReason</code> by the OpenEMR FHIR API. We confirmed the values (130/90) from the OpenEMR vitals screen and used them to post the complete observation with interpretation H (High).</p>
 
       <h3>Task 4: Procedure</h3>
       <p>The pipeline queries OpenEMR for structured Procedure resources by patient and by each encounter ID. No structured procedures were found, so the code falls back to creating Endoscopy (SNOMED 423827005) with the current timestamp as the performed date and a note indicating it was a endoscopy with no fractures or abnormalities detected.</p>
     </section>
 
     <section>
-      <span class="tag">Slide 6 &mdash; HL7 v2</span>
+      <span class="tag">Slide 6  HL7 v2</span>
       <h2>HL7 v2 Interoperability</h2>
-      <p>Task 5 demonstrates interoperability between FHIR R4 and the HL7 v2 messaging standard. We used the hl7apy Python library to build an ADT A01 admission message. The ICD-10 code was mapped automatically using Hermes, with no hardcoded values.</p>
+      <p>Task 5 demonstrates interoperability between FHIR  and the HL7 v2 messaging standard. We used the hl7apy Python library to build an ADT A01 admission message. The ICD-10 code was mapped automatically using Hermes, with no hardcoded values.</p>
       <img src="./assets/etl_ADT.png">
 
       <ul>
@@ -285,7 +285,7 @@
   </main>
 
   <footer>
-    <p>B581 Health Information Standards &mdash; Indiana University Indianapolis &mdash; Spring 2026</p>
+    <p>B581 Health Information Standards  Indiana University Indianapolis- Spring 2026</p>
   </footer>
 
 </body>
