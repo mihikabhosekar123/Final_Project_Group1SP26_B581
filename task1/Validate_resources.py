@@ -1,4 +1,4 @@
-#Task 1 Validation
+
 import requests
 import json
 from pathlib import Path
@@ -19,7 +19,7 @@ def get_headers():
 
 
 def load_task1_ids():
-    # load saved IDs
+    # ID
     ids = {}
     with open(TASK1_OUTPUT_FILE) as f:
         for line in f:
